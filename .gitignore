@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.local
+.next/
+dist/
+build/
+coverage/
+
+# Large 3D binary files
+*.bin
+public/model/
