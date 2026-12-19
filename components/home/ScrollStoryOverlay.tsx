@@ -1,5 +1,6 @@
 "use client"
 
+import OurStory from "./OurStory"
 import { motion } from "framer-motion"
 import { ArrowDown, ShoppingBag, Sparkles } from "lucide-react"
 
@@ -33,7 +34,7 @@ export default function ScrollStoryOverlay({ scrollProgress }: ScrollStoryOverla
           initial={{ opacity: 0, y: 35 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-4xl mx-auto flex flex-col items-center"
+          className="w-full max-w-xl mr-auto lg:ml-[4%] flex flex-col items-start text-left"
         >
           {/* Sub-tag */}
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-500/10 border border-red-500/30 text-red-400 text-xs uppercase font-bold tracking-[4px] backdrop-blur-md mb-6 shadow-[0_0_20px_rgba(239,68,68,0.15)]">
@@ -44,7 +45,7 @@ export default function ScrollStoryOverlay({ scrollProgress }: ScrollStoryOverla
           <div className="text-xs sm:text-sm font-extrabold tracking-[8px] text-neutral-400 uppercase mb-2">
             WELCOME TO
           </div>
-          <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-[7rem] font-black tracking-tight uppercase leading-[0.92] drop-shadow-2xl">
+          <h1 className="text-5xl sm:text-7xl md:text-[min(8vw,7rem)] font-black tracking-tight uppercase leading-[0.92] drop-shadow-2xl">
             MAYHEM<br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-400 to-amber-300">
               LABO.
@@ -62,7 +63,7 @@ export default function ScrollStoryOverlay({ scrollProgress }: ScrollStoryOverla
           </p>
 
           {/* CTAs */}
-          <div className="mt-9 flex flex-col sm:flex-row items-center gap-4">
+          <div className="mt-9 flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <a
               href="#products"
               className="px-8 py-4 bg-gradient-to-r from-red-600 to-orange-500 text-white font-bold rounded-full text-sm uppercase tracking-wider hover:from-red-500 hover:to-orange-400 transition-all shadow-[0_0_30px_rgba(220,38,38,0.45)] flex items-center gap-2 group"
@@ -91,7 +92,7 @@ export default function ScrollStoryOverlay({ scrollProgress }: ScrollStoryOverla
           SPACER SECTIONS FOR SCROLLING (Clay & Wireframe)
           The 3D model moves smoothly left and right across the view.
       ══════════════════════════════════════════════════════════════════════ */}
-      <section className="min-h-[100vh]" />
+      <OurStory />
       <section className="min-h-[100vh]" />
 
       {/* ══════════════════════════════════════════════════════════════════════

@@ -30,7 +30,8 @@ export default async function ProductPage({
   }
 
   const COLLECTIBLE_HANDLES = ["wukong-action-figure", "dark-deku-bust", "chainsaw-man-statue"]
-  if (COLLECTIBLE_HANDLES.includes(product.handle)) {
+  // Products edited in the admin editor (product.details) use the data-driven page.
+  if (product.details || COLLECTIBLE_HANDLES.includes(product.handle)) {
     return <CollectibleProductPage product={product} />
   }
 

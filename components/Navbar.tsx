@@ -4,7 +4,7 @@ import Link from "next/link"
 import { ShoppingBag, Sparkles } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 
-export default function Navbar() {
+export default function Navbar({ signedIn = false }: { signedIn?: boolean }) {
   const { itemCount } = useCart()
 
   return (
@@ -12,37 +12,30 @@ export default function Navbar() {
       <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
         {/* Brand */}
         <Link href="/" className="flex flex-col group">
-          <div className="flex items-center gap-2">
-            <span className="text-lg sm:text-xl font-extrabold tracking-widest text-white uppercase group-hover:text-red-500 transition-colors">
-              MAYHEM LABO
-            </span>
-            <span className="text-[9px] font-bold uppercase tracking-widest bg-red-500/20 text-red-400 border border-red-500/30 px-2 py-0.5 rounded-full">
-              3D LAB
-            </span>
-          </div>
-          <span className="text-[10px] text-neutral-400 font-medium tracking-wide">
-            Where Ideas Take Shape
+          <span className="text-lg sm:text-xl font-extrabold tracking-widest text-white uppercase group-hover:text-red-500 transition-colors">
+            MAYHEM LABO
           </span>
         </Link>
 
         {/* Navigation Links */}
-        <nav className="hidden md:flex items-center gap-8 text-xs font-semibold uppercase tracking-wider text-neutral-300">
+        <nav className="hidden lg:flex items-center gap-5 text-xs font-semibold uppercase tracking-wider text-neutral-300">
           <Link href="/" className="hover:text-white transition">
             Home
           </Link>
           <Link href="/#products" className="hover:text-white transition">
             3D Collectibles
           </Link>
-          <a href="#products" className="hover:text-red-400 transition flex items-center gap-1">
+          <a href="/custom-order" className="hover:text-red-400 transition flex items-center gap-1">
             <Sparkles size={12} className="text-red-400" /> Custom Prints
           </a>
-          <Link href="/contact" className="hover:text-red-400 transition">
+          <Link href="/#contact" className="hover:text-red-400 transition">
             Contact
           </Link>
         </nav>
 
         {/* Cart */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 text-sm">
+          <Link href={signedIn ? "/account" : "/login"}>{signedIn ? "Account" : "Log in"}</Link>
           <Link
             href="/cart"
             className="relative p-2.5 text-neutral-200 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-full transition"
@@ -57,6 +50,11 @@ export default function Navbar() {
           </Link>
         </div>
       </div>
+      <nav className="flex justify-center gap-5 pb-3 text-xs lg:hidden">
+        <Link href="/#products">Collectibles</Link>
+        <Link href="/custom-order" className="text-red-400">Custom prints</Link>
+        <Link href="/#contact">Contact</Link>
+      </nav>
     </header>
   )
 }

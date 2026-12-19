@@ -1,3 +1,4 @@
+import { currentUser } from "@/lib/auth"
 import type { Metadata } from "next"
 import "./globals.css"
 import { CartProvider } from "@/lib/cart-context"
@@ -8,12 +9,12 @@ export const metadata: Metadata = {
   description: "Premier 3D Printed Collectibles, Custom Prototype Models, and High-Definition Resin Sculptures.",
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body className="bg-black text-white antialiased selection:bg-red-500 selection:text-white">
         <CartProvider>
-          <Navbar />
+          <Navbar signedIn={Boolean(await currentUser())} />
           {children}
         </CartProvider>
       </body>

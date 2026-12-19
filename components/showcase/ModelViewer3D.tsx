@@ -9,6 +9,7 @@ import { RotateCw, Sparkles, ZoomIn, Info } from "lucide-react"
 
 interface ModelViewer3DProps {
   modelUrl?: string
+  tint?: string
   selectedColorHex?: string
   selectedColorName?: string
   onColorSelect?: (colorName: string, hex: string) => void
@@ -17,6 +18,7 @@ interface ModelViewer3DProps {
 
 export default function ModelViewer3D({
   modelUrl = "https://jjbtfokltvjrgrziemne.supabase.co/storage/v1/object/public/3dmodels/wukong/wukong.glb",
+  tint,
   selectedColorHex = "#E8B4B8",
   selectedColorName = "Light Pink",
   onColorSelect,
@@ -32,6 +34,7 @@ export default function ModelViewer3D({
   const [isLoading, setIsLoading] = useState(true)
   const [isLoadedGltf, setIsLoadedGltf] = useState(false)
   const phoneBodyMeshRef = useRef<THREE.Mesh | null>(null)
+  const originals = useRef(new Map<THREE.Color, THREE.Color>())
   const controlsRef = useRef<OrbitControls | null>(null)
 
   useEffect(() => {
@@ -263,6 +266,12 @@ export default function ModelViewer3D({
           }
         })
 
+        object.traverse(child => {
+          if (!(child instanceof THREE.Mesh)) return
+          for (const material of [child.material].flat()) {
+            if (material.color) originals.current.set(material.color, material.color.clone())
+          }
+        })
         modelGroup.add(object)
       },
       undefined,
@@ -297,12 +306,18 @@ export default function ModelViewer3D({
     return () => {
       window.removeEventListener("resize", handleResize)
       cancelAnimationFrame(animationFrameId)
+      originals.current.clear()
       renderer.dispose()
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement)
       }
     }
   }, [modelUrl])
+
+  useEffect(() => {
+    const multiplier = new THREE.Color(tint || "#ffffff")
+    originals.current.forEach((original, color) => color.copy(original).multiply(multiplier))
+  }, [tint, isLoadedGltf])
 
   // Update color dynamically
   useEffect(() => {
@@ -375,7 +390,7 @@ export default function ModelViewer3D({
       </div>
 
       {/* Bottom Color Swatches Bar */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-full max-w-sm px-6">
+      {colors.length > 0 && <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-full max-w-sm px-6">
         <div className="bg-black/60 backdrop-blur-xl border border-white/15 rounded-2xl p-3 flex items-center justify-between shadow-2xl">
           <div className="text-left pl-1">
             <span className="text-[10px] uppercase font-bold text-neutral-400 tracking-wider block">
@@ -386,12 +401,12 @@ export default function ModelViewer3D({
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 overflow-x-auto p-2">
             {colors.map((c) => (
               <button
                 key={c.name}
                 onClick={() => onColorSelect && onColorSelect(c.name, c.hex)}
-                className={`w-7 h-7 rounded-full transition-transform border-2 relative ${
+                className={`shrink-0 w-7 h-7 rounded-full transition-transform border-2 relative ${
                   selectedColorName === c.name
                     ? "scale-125 border-white shadow-lg"
                     : "border-transparent opacity-75 hover:opacity-100"
@@ -402,7 +417,7 @@ export default function ModelViewer3D({
             ))}
           </div>
         </div>
-      </div>
+      </div>}
     </div>
   )
 }

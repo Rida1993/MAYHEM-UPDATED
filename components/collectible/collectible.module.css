@@ -4,3 +4,27 @@
 /* Video-reference hero: centered poster composition. */
 .nav{top:0;left:0;transform:none;width:100%;height:64px;border:0;border-bottom:1px solid color-mix(in srgb,var(--accent) 16%,transparent);border-radius:0;background:rgba(0,0,0,.68);box-shadow:none;justify-content:center}.nav nav{gap:38px}.nav nav a{font-size:11px;font-weight:700;color:#eee}.hero{height:auto;min-height:100vh;padding:0 0 74px;align-items:flex-start}.heroImage{object-position:center top}.heroShade{background:linear-gradient(0deg,#070706 0%,rgba(7,7,6,.96) 5%,rgba(7,7,6,.45) 35%,transparent 60%),linear-gradient(180deg,#0008 0%,transparent 22%),radial-gradient(circle at 50% 66%,transparent 0%,#0006 76%)}.heroContent{width:min(960px,calc(100% - 40px));padding-top:63vh;text-align:center;display:flex;flex-direction:column;align-items:center}.eyebrow{font-size:12px;letter-spacing:.52em;margin:0 0 8px;color:#fff}.hero h1{font-size:clamp(44px,7vw,84px);line-height:1;letter-spacing:.055em}.edition{margin-top:8px;padding:0;border:0;background:none;letter-spacing:.32em}.hero blockquote{font-size:clamp(20px,3vw,34px);max-width:800px;margin:22px 0 15px;color:var(--accent);font-weight:800}.description{max-width:780px;color:#ddd;line-height:1.65}.explore{margin-top:22px;background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--accent);padding:12px 30px}.csm .hero blockquote{font-family:Impact,"Arial Narrow",sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.04em}.mha .hero blockquote{font-family:Impact,"Arial Narrow",sans-serif;font-style:normal;color:#f4df25;text-shadow:0 0 20px #f4df2555}.mha .edition{color:#f4df25}.mha .explore{color:#00e5d5;border-color:#00e5d5}.csm .hero h1{font-size:clamp(48px,7.5vw,92px)}
 @media(max-width:760px){.nav{top:0;height:54px}.nav nav{display:flex;gap:18px}.nav nav a{font-size:8px;letter-spacing:.1em}.hero{min-height:760px}.heroImage{object-position:center top;opacity:1}.heroContent{padding-top:58vh}.hero h1{font-size:43px}.hero blockquote{font-size:20px;margin-top:18px}.description{font-size:12px}.edition{font-size:9px}}
+
+/* Gallery layouts for 1, 2 or many images (default rule handles exactly 3). */
+.gallery.gallery1{grid-template-columns:1fr}.gallery.gallery2{grid-template-columns:2fr 1fr}.gallery.galleryMany{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+@media(max-width:760px){.gallery.gallery1,.gallery.gallery2,.gallery.galleryMany{grid-template-columns:1fr}}
+
+.modelFrame .specOverlay { position: static; flex-wrap: wrap; justify-content: center; }
+.page:has(.nav + section:not(.hero)) { padding-top: 90px; }
+
+.artworkNav nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 24px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: #ccc;
+}
+.artworkNav nav:not(:empty) { padding: 16px; }
+.artworkNav a:hover { color: var(--accent); }
+.artwork { text-align: center; scroll-margin-top: 110px; }
+.artwork > img { display: block; width: 100%; height: auto; }
+.page .artwork .explore { margin: 22px auto 0; }
+.page .artwork + .modelSection { padding-top: 36px; scroll-margin-top: 110px; }

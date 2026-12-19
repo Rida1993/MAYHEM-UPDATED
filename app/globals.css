@@ -5,3 +5,13 @@
 html {
   scroll-behavior: smooth;
 }
+
+.studio .kicker { font-size: 11px; font-weight: 800; letter-spacing: .16em; color: #f87171; margin-bottom: 12px; }
+.studio section { padding: clamp(18px,4vw,32px); background: #101010; border: 1px solid #282828; border-radius: 20px; }
+.studio h2 { font-size: 20px; font-weight: 750; margin-bottom: 18px; }
+.studio label { display: block; font-size: 14px; color: #ddd; min-width: 0; }
+.studio :is(input:not([type=radio]),textarea,select) { display: block; width: 100%; margin-top: 8px; background: #080808; color: white; border: 1px solid #353535; border-radius: 10px; padding: 12px; font-size: 16px; color-scheme: dark; }
+.studio :focus-visible { outline: 2px solid #f87171; outline-offset: 2px; }
+.studio .submit { background: #dc2626; padding: 14px 24px; border-radius: 12px; color: white; font-weight: bold; }
+.studio .submit:hover { background: #b91c1c; }
+.studio .submit:disabled { opacity: .6; }

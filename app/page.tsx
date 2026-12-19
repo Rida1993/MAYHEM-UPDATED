@@ -1,3 +1,4 @@
+import ContactPage from "./contact/page"
 import { getProducts } from "@/lib/actions/products"
 import PeachwebLandingExperience from "@/components/home/PeachwebLandingExperience"
 
@@ -9,6 +10,7 @@ export default async function Home() {
   return (
     <main className="min-h-screen bg-black">
       <PeachwebLandingExperience products={products} />
+      <ContactPage />
     </main>
   )
 }

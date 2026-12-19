@@ -1,0 +1,25 @@
+.field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 42% 68%, #bd160a21, transparent 70%);
+}
+.field i {
+  position: absolute;
+  aspect-ratio: 1;
+  background: #ff3921;
+  box-shadow: 0 0 7px #ff401b99;
+  opacity: .55;
+  animation: rise linear infinite;
+}
+.field i:nth-child(3n) { background: #ff812e; }
+.field i:nth-child(2n) { animation-direction: alternate; }
+@keyframes rise {
+  0% { transform: translate(0, 12vh); opacity: 0; }
+  30% { opacity: .85; }
+  70% { opacity: .45; }
+  100% { transform: translate(32px, -20vh); opacity: 0; }
+}
+@media (max-width: 640px) { .field i:nth-child(n+46) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .field i { animation: none; } }

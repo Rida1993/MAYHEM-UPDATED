@@ -1,5 +1,7 @@
 "use server"
 
+import { requireAdmin } from "../auth"
+
 import { getDbPool, initDb, Order, OrderItem } from "@/lib/db"
 
 export type CreateOrderInput = {
@@ -60,7 +62,7 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
 }
 
 export async function getOrders(): Promise<Order[]> {
-  await initDb()
+  await requireAdmin()
   const db = getDbPool()
 
   try {
@@ -80,6 +82,7 @@ export async function updateOrderStatus(
   orderId: string,
   status: "pending" | "confirmed" | "shipped" | "delivered" | "cancelled"
 ): Promise<{ success: boolean; error?: string }> {
+  await requireAdmin()
   await initDb()
   const db = getDbPool()
 

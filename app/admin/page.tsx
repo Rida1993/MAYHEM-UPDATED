@@ -19,13 +19,16 @@ export default async function AdminDashboardPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-neutral-900">
+          <h1 className="text-3xl font-bold tracking-tight text-white">
             Store Orders Management
           </h1>
           <p className="mt-1 text-sm text-neutral-500">
             View, track, and update Cash on Delivery customer orders in real-time.
           </p>
         </div>
+        <a href="/admin/products" className="inline-flex items-center rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
+          Edit product pages
+        </a>
       </div>
 
       {/* Metrics Cards */}

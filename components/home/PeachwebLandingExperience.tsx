@@ -1,40 +1,47 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import KratosScrollCanvas from "./KratosScrollCanvas"
+import { useCallback, useEffect, useState } from "react"
+import dynamic from "next/dynamic"
+import ScrollVideoScroller from "./ScrollVideoScroller"
 import ScrollStoryOverlay from "./ScrollStoryOverlay"
 import ProductGrid from "@/components/ProductGrid"
 import { Product } from "@/lib/db"
 
+// The 3D model is only downloaded if the video cannot play.
+const KratosScrollCanvas = dynamic(() => import("./KratosScrollCanvas"), { ssr: false })
+
 export default function PeachwebLandingExperience({ products }: { products: Product[] }) {
+  const [videoFailed, setVideoFailed] = useState(false)
   const [scrollProgress, setScrollProgress] = useState(0)
+  const onFail = useCallback(() => setVideoFailed(true), [])
 
+  // Scroll progress is only needed by the 3D fallback.
   useEffect(() => {
-    const handleScroll = () => {
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight
-      if (totalHeight > 0) {
-        const progress = Math.min(1, Math.max(0, window.scrollY / totalHeight))
-        setScrollProgress(progress)
-      }
+    if (!videoFailed) return
+    const handle = () => {
+      const total = document.documentElement.scrollHeight - window.innerHeight
+      if (total > 0) setScrollProgress(Math.min(1, Math.max(0, window.scrollY / total)))
     }
+    window.addEventListener("scroll", handle, { passive: true })
+    handle()
+    return () => window.removeEventListener("scroll", handle)
+  }, [videoFailed])
 
-    window.addEventListener("scroll", handleScroll, { passive: true })
-    handleScroll()
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
+  const collection = <ProductGrid products={products} />
 
   return (
-    <div className="relative bg-black min-h-screen text-white overflow-hidden selection:bg-amber-500 selection:text-black">
-      {/* 1. Background 3D Kratos Model-Making Canvas (Scrubbed on Scroll) */}
-      <KratosScrollCanvas scrollProgress={scrollProgress} />
-
-      {/* 2. Peachweb.io-style Storytelling Overlay */}
-      <ScrollStoryOverlay scrollProgress={scrollProgress} />
-
-      {/* 3. Existing Store Products Section (Intact & Fully Functional) */}
-      <div className="relative z-20 bg-gradient-to-b from-transparent via-black/85 to-black pt-16 pb-28 border-t border-white/10">
-        <ProductGrid products={products} />
-      </div>
+    <div className={`relative min-h-screen bg-black text-white selection:bg-amber-500 selection:text-black ${videoFailed ? "overflow-hidden" : ""}`}>
+      {videoFailed ? (
+        <>
+          <KratosScrollCanvas scrollProgress={scrollProgress} />
+          <ScrollStoryOverlay scrollProgress={scrollProgress} />
+          <div className="relative z-20 pb-28 pt-16 border-t border-white/10 bg-gradient-to-b from-transparent via-black/85 to-black">
+            {collection}
+          </div>
+        </>
+      ) : (
+        <ScrollVideoScroller onFail={onFail}>{collection}</ScrollVideoScroller>
+      )}
     </div>
   )
 }

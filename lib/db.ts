@@ -1,4 +1,5 @@
 import { Pool } from "pg"
+import type { ProductDetails } from "@/lib/product-details"
 
 let pool: Pool | null = null
 
@@ -48,6 +49,8 @@ export type Product = {
   colors?: ProductColor[]
   highlights?: ProductHighlight[]
   specs?: Record<string, string>
+  /** Editable product-page content saved from the admin editor. */
+  details?: ProductDetails | null
 }
 
 export type OrderItem = {
@@ -456,6 +459,8 @@ export async function initDb(): Promise<void> {
       ALTER TABLE store_products ADD COLUMN IF NOT EXISTS colors JSONB;
       ALTER TABLE store_products ADD COLUMN IF NOT EXISTS highlights JSONB;
       ALTER TABLE store_products ADD COLUMN IF NOT EXISTS specs JSONB;
+      ALTER TABLE store_products ADD COLUMN IF NOT EXISTS model_data BYTEA;
+      ALTER TABLE store_products ADD COLUMN IF NOT EXISTS details JSONB;
     `)
 
     // Create orders table
@@ -475,22 +480,12 @@ export async function initDb(): Promise<void> {
       );
     `)
 
-    // Upsert all initial products (including Galaxy A27 5G flagship)
+    // Seed products. Products edited in the admin editor (details IS NOT NULL) are never overwritten.
     for (const p of INITIAL_PRODUCTS) {
       await db.query(
         `INSERT INTO store_products (title, handle, description, price, thumbnail, category, in_stock, model3d_url, video_url, colors, highlights, specs)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-         ON CONFLICT (handle) DO UPDATE SET
-           title = EXCLUDED.title,
-           description = EXCLUDED.description,
-           price = EXCLUDED.price,
-           thumbnail = EXCLUDED.thumbnail,
-           category = EXCLUDED.category,
-           model3d_url = EXCLUDED.model3d_url,
-           video_url = EXCLUDED.video_url,
-           colors = EXCLUDED.colors,
-           highlights = EXCLUDED.highlights,
-           specs = EXCLUDED.specs;`,
+         ON CONFLICT (handle) DO NOTHING;`,
         [
           p.title,
           p.handle,

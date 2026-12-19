@@ -1,7 +1,7 @@
 ﻿"use client"
 
 import { useState } from "react"
-import Navbar from "@/components/Navbar"
+
 import { Send, MapPin, Mail, Clock, CheckCircle, AlertCircle, Loader2 } from "lucide-react"
 
 export default function ContactPage() {
@@ -33,8 +33,8 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      <Navbar />
+    <div id="contact" className="relative z-20 min-h-screen bg-black text-white scroll-mt-20">
+
 
       {/* Hero Banner */}
       <section className="relative py-24 overflow-hidden">
@@ -53,15 +53,16 @@ export default function ContactPage() {
           <span className="inline-block text-[10px] font-bold tracking-[5px] uppercase text-red-500 mb-4 border border-red-500/30 bg-red-500/10 px-4 py-1.5 rounded-full">
             GET IN TOUCH
           </span>
-          <h1 className="text-5xl sm:text-7xl font-black tracking-tight uppercase leading-none mb-6">
+          <h2 className="text-5xl sm:text-7xl font-black tracking-tight uppercase leading-none mb-6">
             Contact{" "}
             <span className="text-red-500" style={{ textShadow: "0 0 40px rgba(239,68,68,0.5)" }}>
               Us
             </span>
-          </h1>
+          </h2>
           <p className="text-neutral-400 text-lg max-w-xl mx-auto leading-relaxed">
-            Have a question about a 3D model, a custom print order, or anything else? We would love to hear from you.
+            Have a question about a product or order? Send us a message.
           </p>
+          <a href="/custom-order" className="mt-5 inline-block font-semibold text-red-400">Request a custom print quote &rarr;</a>
         </div>
       </section>
 
@@ -133,7 +134,7 @@ export default function ContactPage() {
           <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-red-500/60 to-transparent" />
 
           <h2 className="text-2xl font-black uppercase tracking-wide mb-2">Send a Message</h2>
-          <p className="text-neutral-500 text-sm mb-8">Fill in the form and we will get back to you within 24 hours.</p>
+          <p className="text-neutral-500 text-sm mb-8">We will reply to the email you provide.</p>
 
           {status === "success" && (
             <div className="flex items-center gap-3 bg-green-500/10 border border-green-500/30 text-green-400 rounded-xl px-5 py-4 mb-6">
@@ -151,11 +152,11 @@ export default function ContactPage() {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="grid sm:grid-cols-2 gap-5">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-widest text-neutral-500 mb-2">Your Name</label>
+                <label htmlFor="contact-name" className="block text-xs font-bold uppercase tracking-widest text-neutral-500 mb-2">Your Name</label>
                 <input
                   id="contact-name"
                   type="text"
-                  name="name"
+                  name="name" maxLength={150}
                   value={form.name}
                   onChange={handleChange}
                   required
@@ -164,7 +165,7 @@ export default function ContactPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-widest text-neutral-500 mb-2">Your Email</label>
+                <label htmlFor="contact-email" className="block text-xs font-bold uppercase tracking-widest text-neutral-500 mb-2">Your Email</label>
                 <input
                   id="contact-email"
                   type="email"
@@ -179,7 +180,7 @@ export default function ContactPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-widest text-neutral-500 mb-2">Subject</label>
+              <label htmlFor="contact-subject" className="block text-xs font-bold uppercase tracking-widest text-neutral-500 mb-2">Subject</label>
               <select
                 id="contact-subject"
                 name="subject"
@@ -199,10 +200,10 @@ export default function ContactPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-widest text-neutral-500 mb-2">Message</label>
+              <label htmlFor="contact-message" className="block text-xs font-bold uppercase tracking-widest text-neutral-500 mb-2">Message</label>
               <textarea
                 id="contact-message"
-                name="message"
+                name="message" maxLength={10000}
                 value={form.message}
                 onChange={handleChange}
                 required
