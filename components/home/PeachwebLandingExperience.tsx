@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import dynamic from "next/dynamic"
 import ScrollVideoScroller from "./ScrollVideoScroller"
+import StorePanel from "./StorePanel"
 import ScrollStoryOverlay from "./ScrollStoryOverlay"
 import ProductGrid from "@/components/ProductGrid"
 import { Product } from "@/lib/db"
@@ -37,6 +38,9 @@ export default function PeachwebLandingExperience({ products }: { products: Prod
           <ScrollStoryOverlay scrollProgress={scrollProgress} />
           <div className="relative z-20 pb-28 pt-16 border-t border-white/10 bg-gradient-to-b from-transparent via-black/85 to-black">
             {collection}
+            <div className="mx-auto max-w-[40rem] px-4">
+              <StorePanel compact contact />
+            </div>
           </div>
         </>
       ) : (

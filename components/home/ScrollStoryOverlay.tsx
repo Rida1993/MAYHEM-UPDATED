@@ -1,5 +1,7 @@
 "use client"
 
+import StorePanel from "./StorePanel"
+import BrandLogo from "../BrandLogo"
 import OurStory from "./OurStory"
 import { motion } from "framer-motion"
 import { ArrowDown, ShoppingBag, Sparkles } from "lucide-react"
@@ -45,11 +47,8 @@ export default function ScrollStoryOverlay({ scrollProgress }: ScrollStoryOverla
           <div className="text-xs sm:text-sm font-extrabold tracking-[8px] text-neutral-400 uppercase mb-2">
             WELCOME TO
           </div>
-          <h1 className="text-5xl sm:text-7xl md:text-[min(8vw,7rem)] font-black tracking-tight uppercase leading-[0.92] drop-shadow-2xl">
-            MAYHEM<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-orange-400 to-amber-300">
-              LABO.
-            </span>
+          <h1 className="w-full max-w-[29rem] drop-shadow-2xl">
+            <BrandLogo wordmarkOnly />
           </h1>
 
           {/* Main Tagline */}
@@ -99,23 +98,7 @@ export default function ScrollStoryOverlay({ scrollProgress }: ScrollStoryOverla
           STORE TRANSITION — Bottom
       ══════════════════════════════════════════════════════════════════════ */}
       <section className="min-h-[60vh] flex flex-col items-center justify-center text-center px-6 pointer-events-auto">
-        <div className="max-w-xl bg-black/75 backdrop-blur-2xl border border-red-500/20 p-8 sm:p-12 rounded-3xl shadow-[0_0_60px_rgba(220,38,38,0.12)]">
-          <p className="text-xs uppercase tracking-[4px] text-red-400 font-bold mb-2">MAYHEM LABO STORE</p>
-          <h3 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-            Custom 3D Printed<br />Masterpieces.
-          </h3>
-          <p className="mt-3 text-sm text-neutral-400 max-w-sm mx-auto">
-            Order standard collectibles or request personalized 3D models. 100% Cash on Delivery nationwide.
-          </p>
-          <div className="mt-7">
-            <a
-              href="#products"
-              className="inline-flex items-center gap-2.5 px-9 py-4 bg-gradient-to-r from-red-600 to-orange-500 text-white font-bold rounded-full text-sm uppercase tracking-wider hover:from-red-500 hover:to-orange-400 transition shadow-[0_0_30px_rgba(220,38,38,0.4)]"
-            >
-              View 3D Collectibles <ArrowDown size={14} />
-            </a>
-          </div>
-        </div>
+        <StorePanel />
       </section>
     </div>
   )

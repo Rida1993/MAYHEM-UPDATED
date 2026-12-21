@@ -1,5 +1,6 @@
 import { currentUser } from "@/lib/auth"
 import type { Metadata } from "next"
+import "@fontsource-variable/jost"
 import "./globals.css"
 import { CartProvider } from "@/lib/cart-context"
 import Navbar from "@/components/Navbar"

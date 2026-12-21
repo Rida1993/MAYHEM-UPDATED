@@ -37,7 +37,7 @@ export default function ContactPage() {
 
 
       {/* Hero Banner */}
-      <section className="relative py-24 overflow-hidden">
+      <section className="relative pt-28 pb-12 overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-red-600/10 rounded-full blur-[120px]" />
           <div className="absolute bottom-0 right-0 w-[400px] h-[300px] bg-red-900/10 rounded-full blur-[100px]" />
@@ -53,12 +53,12 @@ export default function ContactPage() {
           <span className="inline-block text-[10px] font-bold tracking-[5px] uppercase text-red-500 mb-4 border border-red-500/30 bg-red-500/10 px-4 py-1.5 rounded-full">
             GET IN TOUCH
           </span>
-          <h2 className="text-5xl sm:text-7xl font-black tracking-tight uppercase leading-none mb-6">
+          <h1 className="text-5xl sm:text-7xl font-black tracking-tight uppercase leading-none mb-6">
             Contact{" "}
             <span className="text-red-500" style={{ textShadow: "0 0 40px rgba(239,68,68,0.5)" }}>
               Us
             </span>
-          </h2>
+          </h1>
           <p className="text-neutral-400 text-lg max-w-xl mx-auto leading-relaxed">
             Have a question about a product or order? Send us a message.
           </p>
@@ -67,74 +67,14 @@ export default function ContactPage() {
       </section>
 
       {/* Main Content */}
-      <section className="max-w-6xl mx-auto px-6 pb-24 grid lg:grid-cols-2 gap-12">
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 pb-24 space-y-12">
 
-        {/* Left - Contact Info + Map */}
-        <div className="flex flex-col gap-8">
-          <div className="space-y-4">
-            {/* Email */}
-            <div className="group flex items-start gap-4 bg-white/[0.03] border border-white/10 rounded-2xl p-5 hover:border-red-500/40 hover:bg-red-500/5 transition-all duration-300">
-              <div className="flex-shrink-0 w-11 h-11 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center">
-                <Mail size={18} className="text-red-400" />
-              </div>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-1">Email</p>
-                <a href="mailto:zakstudio24@gmail.com" className="text-white font-semibold hover:text-red-400 transition-colors text-lg">
-                  zakstudio24@gmail.com
-                </a>
-              </div>
-            </div>
-
-            {/* Address */}
-            <div className="group flex items-start gap-4 bg-white/[0.03] border border-white/10 rounded-2xl p-5 hover:border-red-500/40 hover:bg-red-500/5 transition-all duration-300">
-              <div className="flex-shrink-0 w-11 h-11 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center">
-                <MapPin size={18} className="text-red-400" />
-              </div>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-1">Address</p>
-                <p className="text-white font-semibold text-lg">Block 3, Gulistan E Johar</p>
-                <p className="text-neutral-400 text-sm">Karachi, Pakistan</p>
-              </div>
-            </div>
-
-            {/* Hours */}
-            <div className="group flex items-start gap-4 bg-white/[0.03] border border-white/10 rounded-2xl p-5 hover:border-red-500/40 hover:bg-red-500/5 transition-all duration-300">
-              <div className="flex-shrink-0 w-11 h-11 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center">
-                <Clock size={18} className="text-red-400" />
-              </div>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-1">Business Hours</p>
-                <p className="text-white font-semibold text-lg">9:00 AM - 6:00 PM</p>
-                <p className="text-neutral-400 text-sm">Monday to Saturday</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Map */}
-          <div className="relative rounded-2xl overflow-hidden border border-white/10 h-72 lg:flex-1">
-            <iframe
-              title="Mayhem Labo Location"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3619.5!2d67.1183!3d24.9205!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3eb33e06e9df7b15%3A0x8f4e62e1f4ad7b69!2sGulistan-e-Johar%20Block%203%2C%20Karachi%2C%20Karachi%20City%2C%20Sindh%2C%20Pakistan!5e0!3m2!1sen!2s!4v1693000000000!5m2!1sen!2s"
-              width="100%"
-              height="100%"
-              style={{ border: 0, filter: "invert(90%) hue-rotate(180deg) brightness(0.85) contrast(1.1)" }}
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-            <div className="absolute bottom-3 left-3 bg-black/80 border border-red-500/40 rounded-xl px-3 py-2 flex items-center gap-2 backdrop-blur-sm">
-              <MapPin size={13} className="text-red-500" />
-              <span className="text-xs font-semibold text-white">Block 3, Gulistan E Johar, Karachi</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Right - Contact Form */}
-        <div className="bg-white/[0.025] border border-white/10 rounded-3xl p-8 lg:p-10 relative overflow-hidden">
+        {/* Contact Form */}
+        <div className="bg-white/[0.025] border border-white/10 rounded-3xl p-5 sm:p-10 relative overflow-hidden">
           <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-red-500/60 to-transparent" />
 
-          <h2 className="text-2xl font-black uppercase tracking-wide mb-2">Send a Message</h2>
-          <p className="text-neutral-500 text-sm mb-8">We will reply to the email you provide.</p>
+          <h2 className="text-center text-2xl font-black uppercase tracking-wide mb-2">Send a Message</h2>
+          <p className="text-center text-neutral-500 text-sm mb-8">We will reply to the email you provide.</p>
 
           {status === "success" && (
             <div className="flex items-center gap-3 bg-green-500/10 border border-green-500/30 text-green-400 rounded-xl px-5 py-4 mb-6">
@@ -232,6 +172,66 @@ export default function ContactPage() {
               )}
             </button>
           </form>
+        </div>
+
+        {/* Contact Info + Map */}
+        <div className="flex flex-col gap-8">
+          <div className="space-y-4">
+            {/* Email */}
+            <div className="group flex items-start gap-4 bg-white/[0.03] border border-white/10 rounded-2xl p-5 hover:border-red-500/40 hover:bg-red-500/5 transition-all duration-300">
+              <div className="flex-shrink-0 w-11 h-11 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center">
+                <Mail size={18} className="text-red-400" />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-1">Email</p>
+                <a href="mailto:zakstudio24@gmail.com" className="text-white font-semibold hover:text-red-400 transition-colors text-lg">
+                  zakstudio24@gmail.com
+                </a>
+              </div>
+            </div>
+
+            {/* Address */}
+            <div className="group flex items-start gap-4 bg-white/[0.03] border border-white/10 rounded-2xl p-5 hover:border-red-500/40 hover:bg-red-500/5 transition-all duration-300">
+              <div className="flex-shrink-0 w-11 h-11 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center">
+                <MapPin size={18} className="text-red-400" />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-1">Address</p>
+                <p className="text-white font-semibold text-lg">Block 3, Gulistan E Johar</p>
+                <p className="text-neutral-400 text-sm">Karachi, Pakistan</p>
+              </div>
+            </div>
+
+            {/* Hours */}
+            <div className="group flex items-start gap-4 bg-white/[0.03] border border-white/10 rounded-2xl p-5 hover:border-red-500/40 hover:bg-red-500/5 transition-all duration-300">
+              <div className="flex-shrink-0 w-11 h-11 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center">
+                <Clock size={18} className="text-red-400" />
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-1">Business Hours</p>
+                <p className="text-white font-semibold text-lg">9:00 AM - 6:00 PM</p>
+                <p className="text-neutral-400 text-sm">Monday to Saturday</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Map */}
+          <div className="relative rounded-2xl overflow-hidden border border-white/10 h-72 lg:flex-1">
+            <iframe
+              title="Mayhem Labo Location"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3619.5!2d67.1183!3d24.9205!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3eb33e06e9df7b15%3A0x8f4e62e1f4ad7b69!2sGulistan-e-Johar%20Block%203%2C%20Karachi%2C%20Karachi%20City%2C%20Sindh%2C%20Pakistan!5e0!3m2!1sen!2s!4v1693000000000!5m2!1sen!2s"
+              width="100%"
+              height="100%"
+              style={{ border: 0, filter: "invert(90%) hue-rotate(180deg) brightness(0.85) contrast(1.1)" }}
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+            <div className="absolute bottom-3 left-3 bg-black/80 border border-red-500/40 rounded-xl px-3 py-2 flex items-center gap-2 backdrop-blur-sm">
+              <MapPin size={13} className="text-red-500" />
+              <span className="text-xs font-semibold text-white">Block 3, Gulistan E Johar, Karachi</span>
+            </div>
+          </div>
         </div>
       </section>
 

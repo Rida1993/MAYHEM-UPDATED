@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { ShoppingBag } from "lucide-react"
 import { Product } from "@/lib/db"
@@ -37,9 +36,6 @@ export default function CollectibleProductPage({ product, preview = false }: Pro
   const features = d.features.filter((f) => f.title.trim() || f.text.trim())
   const gallery = d.gallery.filter((g) => g.src)
   const rowImage = (i: number) => gallery[i]?.src ?? gallery[0]?.src
-  const specBadges = d.specBadges.filter((s) => s.label.trim() || s.value.trim())
-  const [finish, setFinish] = useState("")
-  const color = product.colors?.find(c => c.name === finish)
   const hidden = d.hidden ?? {}
   const additional = (d.additionalFeatures ?? []).filter(f => f.title.trim() || f.text.trim())
   const hasModel = !hidden.model && Boolean(product.model3d_url)
@@ -97,10 +93,7 @@ export default function CollectibleProductPage({ product, preview = false }: Pro
                 3D VIEWER LOADS HERE ON THE LIVE PAGE
               </div>
             ) : (
-              <ModelViewer3D key={product.model3d_url} tint={color?.hex} modelUrl={product.model3d_url} selectedColorHex={color?.hex} selectedColorName={color?.name ?? "Original"} colors={product.colors?.length ? [{ name: "Original", hex: "#ffffff" }, ...product.colors] : []} onColorSelect={setFinish} />
-            )}
-            {specBadges.length > 0 && (
-              <div className={styles.specOverlay}>{specBadges.map((s, i) => <div key={i}><small>{s.label}</small><strong>{s.value}</strong></div>)}</div>
+              <ModelViewer3D key={product.model3d_url} modelUrl={product.model3d_url} colors={[]} />
             )}
           </div>
         </section>

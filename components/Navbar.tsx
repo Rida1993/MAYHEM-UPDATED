@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import BrandLogo from "./BrandLogo"
 import { ShoppingBag, Sparkles } from "lucide-react"
 import { useCart } from "@/lib/cart-context"
 
@@ -9,12 +10,10 @@ export default function Navbar({ signedIn = false }: { signedIn?: boolean }) {
 
   return (
     <header className="sticky top-0 z-50 backdrop-blur-xl bg-black/80 border-b border-white/10 transition-colors">
-      <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
+      <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
         {/* Brand */}
-        <Link href="/" className="flex flex-col group">
-          <span className="text-lg sm:text-xl font-extrabold tracking-widest text-white uppercase group-hover:text-red-500 transition-colors">
-            MAYHEM LABO
-          </span>
+        <Link href="/" className="w-[min(48vw,14rem)] transition hover:brightness-125" aria-label="Mayhem Labo home">
+          <BrandLogo />
         </Link>
 
         {/* Navigation Links */}
@@ -28,13 +27,13 @@ export default function Navbar({ signedIn = false }: { signedIn?: boolean }) {
           <a href="/custom-order" className="hover:text-red-400 transition flex items-center gap-1">
             <Sparkles size={12} className="text-red-400" /> Custom Prints
           </a>
-          <Link href="/#contact" className="hover:text-red-400 transition">
+          <Link href="/contact" className="hover:text-red-400 transition">
             Contact
           </Link>
         </nav>
 
         {/* Cart */}
-        <div className="flex items-center gap-2 text-sm">
+        <div className="flex shrink-0 items-center gap-2 text-sm">
           <Link href={signedIn ? "/account" : "/login"}>{signedIn ? "Account" : "Log in"}</Link>
           <Link
             href="/cart"
@@ -53,7 +52,7 @@ export default function Navbar({ signedIn = false }: { signedIn?: boolean }) {
       <nav className="flex justify-center gap-5 pb-3 text-xs lg:hidden">
         <Link href="/#products">Collectibles</Link>
         <Link href="/custom-order" className="text-red-400">Custom prints</Link>
-        <Link href="/#contact">Contact</Link>
+        <Link href="/contact">Contact</Link>
       </nav>
     </header>
   )
