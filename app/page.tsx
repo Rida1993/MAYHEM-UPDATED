@@ -3,7 +3,7 @@ import PeachwebLandingExperience from "@/components/home/PeachwebLandingExperien
 import { publicPage } from "@/lib/seo"
 
 export const metadata = publicPage("/", "Mayhem Labo | 3D Printed Collectibles & Custom Prints in Pakistan",
-  "Explore hand-painted action figures, resin busts and custom 3D models made in Karachi. Order from Mayhem Labo with cash on delivery across Pakistan.")
+  "Explore hand-painted action figures, resin busts and custom 3D models made in Karachi. Order from Mayhem Labo for delivery across Pakistan.")
 
 export const dynamic = "force-dynamic"
 

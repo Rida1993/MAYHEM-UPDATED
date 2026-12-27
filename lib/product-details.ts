@@ -1,4 +1,6 @@
 // Shared (client + server safe) model for the editable product detail page.
+import { deliveryNote } from "./payment"
+
 // No database imports here so client components can use it freely.
 
 export type ProductTheme = "wukong" | "mha" | "csm"
@@ -75,7 +77,7 @@ export const THEME_OPTIONS: { value: ProductTheme; label: string; swatch: string
 const SHARED = {
   labels: DEFAULT_LABELS,
   introHeading: "A Masterpiece Unique to You",
-  shippingNote: "FREE EXPRESS SHIPPING ACROSS PAKISTAN",
+  shippingNote: deliveryNote,
   finePrint: "Limited Edition · Hand-Numbered Certificate Included · Handcrafted to Order",
   navOverview: "Overview",
   navModel: "3D View",
@@ -222,6 +224,10 @@ export function resolveDetails(product: ProductLike): ProductDetails {
   const saved = product.details ?? LEGACY[product.handle]
   if (!saved) return base
   const details = { ...base, ...saved, labels: { ...DEFAULT_LABELS, ...saved.labels } }
+  // Older product records can contain the previous default.
+  if (details.shippingNote?.trim().toUpperCase() === "FREE EXPRESS SHIPPING ACROSS PAKISTAN") {
+    details.shippingNote = deliveryNote
+  }
   if (!saved.additionalFeatures) {
     // Older pages used the first two populated features for the story.
     const rows = saved.features.filter(f => f.title.trim() || f.text.trim())

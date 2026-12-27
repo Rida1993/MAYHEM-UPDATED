@@ -1,6 +1,6 @@
 import { useId } from "react"
 
-// The header pairs the dragon with the original lettering. The hero uses just the lettering.
+// The header and footer use the dragon. The hero uses just the lettering.
 export default function BrandLogo({ wordmarkOnly = false }: { wordmarkOnly?: boolean }) {
   const id = useId()
 
@@ -8,8 +8,8 @@ export default function BrandLogo({ wordmarkOnly = false }: { wordmarkOnly?: boo
     <svg
       role="img"
       aria-label="Mayhem Labo"
-      viewBox={wordmarkOnly ? "0 0 980 95" : "0 0 360 59"}
-      className="block w-full h-auto"
+      viewBox={wordmarkOnly ? "116 639 980 95" : "128 19 957 563"}
+      className="block w-full h-auto overflow-hidden"
     >
       <defs>
         {/* Use the white paper as transparency and lift the reds on dark surfaces. */}
@@ -26,21 +26,7 @@ export default function BrandLogo({ wordmarkOnly = false }: { wordmarkOnly?: boo
                                   0 -1 0 0 1" />
         </filter>
       </defs>
-      {!wordmarkOnly && (
-        <svg viewBox="128 19 957 563" width="100" height="59" overflow="hidden">
-          <image href="/mayhem-labo.png" width="1188" height="817" filter={`url(#${id}-red)`} />
-        </svg>
-      )}
-      <svg
-        viewBox="116 639 980 95"
-        x={wordmarkOnly ? 0 : 114}
-        y={wordmarkOnly ? 0 : 18}
-        width={wordmarkOnly ? 980 : 246}
-        height={wordmarkOnly ? 95 : 24}
-        overflow="hidden"
-      >
-        <image href="/mayhem-labo.png" width="1188" height="817" filter={`url(#${id}-white)`} />
-      </svg>
+      <image href="/mayhem-labo.png" width="1188" height="817" filter={`url(#${id}-${wordmarkOnly ? "white" : "red"})`} />
     </svg>
   )
 }

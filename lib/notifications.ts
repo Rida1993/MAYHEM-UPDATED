@@ -1,3 +1,4 @@
+import path from "node:path"
 import { renderEmail, type Notice } from "./email-template"
 import nodemailer from "nodemailer"
 
@@ -25,8 +26,12 @@ export async function notifySubmission(notice: Notice) {
       connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 12000,
     })
     const from = { name: "Mayhem Labo", address: user }
+    const cid = "black-logo@mayhemlabo.com"
     const send = async (to: string, replyTo: string, isAdmin: boolean) =>
-      mailer.sendMail({ from, to, replyTo, ...renderEmail(notice, isAdmin) })
+      mailer.sendMail({
+        from, to, replyTo, ...renderEmail(notice, isAdmin, "cid:" + cid),
+        attachments: [{ filename: "email-brand.png", path: path.join(process.cwd(), "public/email-brand.png"), cid }],
+      })
     const jobs = [send(admin, email, true), send(email, admin, false)]
     const results = await Promise.allSettled(jobs)
     results.forEach((result, index) => {

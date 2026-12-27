@@ -21,7 +21,7 @@ export default function Footer() {
       <div className="mx-auto max-w-6xl px-6">
         <div className="grid grid-cols-2 gap-x-5 gap-y-9 py-12 lg:grid-cols-[1.4fr_1fr_1fr_1.25fr]">
           <div className="col-span-2 lg:col-span-1">
-            <Link href="/" className="block w-56 max-w-full" aria-label="Mayhem Labo home">
+            <Link href="/" className="block w-24" aria-label="Mayhem Labo home">
               <BrandLogo />
             </Link>
             <p className="mt-4 font-semibold tracking-wide text-white">Where ideas take shape</p>

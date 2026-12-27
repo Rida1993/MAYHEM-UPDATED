@@ -1,5 +1,6 @@
 "use client"
 
+import { deliveryNote, paymentTerms } from "@/lib/payment"
 import { useState } from "react"
 import { Product } from "@/lib/db"
 import StickyShowcaseNav from "./StickyShowcaseNav"
@@ -101,16 +102,16 @@ export default function ProductShowcasePage({ product }: { product: Product }) {
             <div className="w-12 h-12 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mb-3">
               <Truck size={22} />
             </div>
-            <h4 className="text-sm font-bold text-neutral-900">Free Express Delivery</h4>
-            <p className="text-xs text-neutral-500 mt-1">2-4 business days across Pakistan</p>
+            <h4 className="text-sm font-bold text-neutral-900">{deliveryNote}</h4>
+            <p className="text-xs text-neutral-500 mt-1">Estimated shipping time: 20–25 days</p>
           </div>
 
           <div className="flex flex-col items-center">
             <div className="w-12 h-12 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center mb-3">
               <ShieldCheck size={22} />
             </div>
-            <h4 className="text-sm font-bold text-neutral-900">100% Cash on Delivery</h4>
-            <p className="text-xs text-neutral-500 mt-1">Pay safely upon package inspection</p>
+            <h4 className="text-sm font-bold text-neutral-900">Bank transfer</h4>
+            <p className="text-xs text-neutral-500 mt-1">{paymentTerms}</p>
           </div>
 
           <div className="flex flex-col items-center">
@@ -123,7 +124,7 @@ export default function ProductShowcasePage({ product }: { product: Product }) {
         </div>
       </section>
 
-      {/* 6. Floating Bottom Buy Bar (1-Click COD Checkout) */}
+      {/* 6. Floating Bottom Buy Bar (Checkout) */}
       <FloatingBuyBar
         product={product}
         selectedColorName={selectedColorName}

@@ -1,5 +1,6 @@
 "use client"
 
+import { deliveryFee, deliveryLabel, paymentTerms } from "@/lib/payment"
 import { useCart } from "@/lib/cart-context"
 import Link from "next/link"
 import Image from "next/image"
@@ -7,6 +8,7 @@ import { Trash2, Plus, Minus, ArrowRight, ShoppingBag } from "lucide-react"
 
 export default function CartPage() {
   const { items, removeItem, updateQuantity, totalAmount, itemCount } = useCart()
+  const orderTotal = totalAmount + deliveryFee
 
   if (items.length === 0) {
     return (
@@ -120,8 +122,8 @@ export default function CartPage() {
               <span>Rs. {totalAmount.toLocaleString()}</span>
             </div>
             <div className="flex justify-between text-neutral-600">
-              <span>Shipping</span>
-              <span className="text-emerald-600 font-medium">FREE</span>
+              <span>Delivery (Pakistan)</span>
+              <span className="text-neutral-900 font-medium">{deliveryLabel}</span>
             </div>
             <div className="flex justify-between gap-2 text-neutral-600">
               <span>Estimated shipping time</span>
@@ -129,13 +131,14 @@ export default function CartPage() {
             </div>
             <div className="flex justify-between text-neutral-600">
               <span>Payment Method</span>
-              <span className="font-medium text-neutral-800">Cash on Delivery</span>
+              <span className="font-medium text-neutral-800">Bank transfer</span>
             </div>
+            <p className="text-sm leading-5 text-neutral-600">{paymentTerms}</p>
           </div>
 
           <div className="flex justify-between items-baseline mt-4 text-lg font-bold text-neutral-900">
             <span>Total</span>
-            <span>Rs. {totalAmount.toLocaleString()}</span>
+            <span>Rs. {orderTotal.toLocaleString()}</span>
           </div>
 
           <Link
