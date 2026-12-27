@@ -1,11 +1,13 @@
 "use server"
 
 import { requireAdmin } from "../auth"
+import { notifySubmission, validEmail } from "../notifications"
 
 import { getDbPool, initDb, Order, OrderItem } from "@/lib/db"
 
 export type CreateOrderInput = {
   customer_name: string
+  customer_email: string
   customer_phone: string
   customer_address: string
   customer_city: string
@@ -22,8 +24,12 @@ export type CreateOrderResult = {
 export async function createOrder(input: CreateOrderInput): Promise<CreateOrderResult> {
   await initDb()
   const db = getDbPool()
+  const email = input.customer_email
+  if (!validEmail(email)) {
+    return { success: false, error: "Please enter a valid email address." }
+  }
 
-  if (!input.items || input.items.length === 0) {
+  if (!Array.isArray(input.items) || !input.items.length || input.items.some(i => !i?.title || typeof i.title !== "string" || !Number.isSafeInteger(i.quantity) || i.quantity < 1 || !Number.isFinite(i.price))) {
     return { success: false, error: "Cannot create order with an empty cart." }
   }
 
@@ -51,6 +57,18 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
       ]
     )
 
+    const money = (amount: number) => "Rs. " + Number(amount).toLocaleString("en-US")
+    await notifySubmission({
+      kind: "Order", email, reference: orderNumber,
+      fields: [
+        ["Order number", orderNumber],
+        ...input.items.map((item): [string,string] => ["Item", item.quantity + " × " + item.title + " — " + money(item.quantity * item.price)]),
+        ["Shipping", "Free · 20–25 days"], ["Payment", "Cash on delivery"],
+        ["Total", money(input.total_amount)],
+      ],
+      privateFields: [["Name", input.customer_name], ["Phone", input.customer_phone],
+        ["Address", input.customer_address], ["City", input.customer_city]],
+    })
     return {
       success: true,
       orderNumber: res.rows[0].order_number,

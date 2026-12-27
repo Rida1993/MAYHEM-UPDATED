@@ -1,6 +1,7 @@
 "use server"
 
 import { requireAdmin } from "../auth"
+import { ModelStorageError, uploadModel } from "../model-storage"
 
 import { revalidatePath } from "next/cache"
 import { getDbPool, initDb, INITIAL_PRODUCTS, Product } from "@/lib/db"
@@ -104,6 +105,7 @@ export async function saveProduct(input: SaveProductInput, upload?: FormData): P
     return { success: false, error: "The page content is too large. Use image links instead of uploads for some images." }
   }
 
+  let uploaded: Awaited<ReturnType<typeof uploadModel>> | undefined
   try {
     await initDb()
     const db = getDbPool()
@@ -112,17 +114,21 @@ export async function saveProduct(input: SaveProductInput, upload?: FormData): P
       return { success: false, error: "Give each finish a unique name and a valid color. Original is reserved." }
     }
     let modelUrl = input.model3d_url?.trim() || ""
-    let data: Buffer | null = null
     const file = upload?.get("model")
     if (file) {
-      if (typeof file === "string" || !/.glb$/i.test(file.name) || file.size > 25 * 1024 * 1024) {
+      if (typeof file === "string" || !/\.glb$/i.test(file.name) || file.size > 25 * 1024 * 1024) {
         return { success: false, error: "Choose a .glb file up to 25 MB." }
       }
-      data = Buffer.from(await file.arrayBuffer())
+      const data = Buffer.from(await file.arrayBuffer())
       if (data.length < 20 || data.toString("ascii", 0, 4) !== "glTF" || data.readUInt32LE(4) !== 2 || data.readUInt32LE(8) !== data.length) {
         return { success: false, error: "Choose a valid GLB 2.0 model." }
       }
-      modelUrl = "/api/models/" + crypto.randomUUID() + ".glb"
+      try {
+        uploaded = await uploadModel(handle, data)
+        modelUrl = uploaded.url
+      } catch (error) {
+        return { success: false, error: error instanceof ModelStorageError ? error.message : "Could not reach Supabase Storage. Check the server configuration and retry." }
+      }
     }
     const values = [
       title,
@@ -135,7 +141,6 @@ export async function saveProduct(input: SaveProductInput, upload?: FormData): P
       modelUrl || null,
       JSON.stringify(input.details),
       JSON.stringify(colors),
-      data,
     ]
 
     if (input.id && /^[0-9a-f-]{36}$/i.test(input.id)) {
@@ -143,29 +148,38 @@ export async function saveProduct(input: SaveProductInput, upload?: FormData): P
         `UPDATE store_products
          SET title=$1, handle=$2, description=$3, price=$4, thumbnail=$5, category=$6,
              in_stock=$7, model3d_url=$8, details=$9, colors=$10,
-             model_data=CASE WHEN model3d_url=$8 THEN model_data ELSE $11::bytea END
-         WHERE id=$12`,
+             model_data=CASE WHEN model3d_url=$8 THEN model_data ELSE NULL END
+         WHERE id=$11`,
         [...values, input.id]
       )
-      if (res.rowCount === 0) return { success: false, error: "This product no longer exists." }
+      if (res.rowCount === 0) {
+        await uploaded?.discard()
+        return { success: false, error: "This product no longer exists." }
+      }
     } else {
       await db.query(
-        `INSERT INTO store_products (title, handle, description, price, thumbnail, category, in_stock, model3d_url, details, colors, model_data)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+        `INSERT INTO store_products (title, handle, description, price, thumbnail, category, in_stock, model3d_url, details, colors)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
          ON CONFLICT (handle) DO UPDATE SET
            title=EXCLUDED.title, description=EXCLUDED.description, price=EXCLUDED.price,
            thumbnail=EXCLUDED.thumbnail, category=EXCLUDED.category, in_stock=EXCLUDED.in_stock,
            model3d_url=EXCLUDED.model3d_url, details=EXCLUDED.details, colors=EXCLUDED.colors,
-           model_data=CASE WHEN store_products.model3d_url=EXCLUDED.model3d_url THEN store_products.model_data ELSE EXCLUDED.model_data END`,
+           model_data=CASE WHEN store_products.model3d_url=EXCLUDED.model3d_url THEN store_products.model_data ELSE NULL END`,
         values
       )
     }
 
+    uploaded = undefined
     revalidatePath("/")
+    revalidatePath("/gallery")
     revalidatePath("/admin/products")
     revalidatePath(`/product/${handle}`)
     return { success: true, handle, modelUrl }
   } catch (error) {
+    // Only discard on a confirmed database rejection, never an uncertain network timeout.
+    if (uploaded && error instanceof Error && "severity" in error && error.severity === "ERROR") {
+      await uploaded.discard()
+    }
     const message = error instanceof Error ? error.message : String(error)
     console.error("saveProduct failed:", message)
     if (message.includes("store_products_handle_key") || message.includes("duplicate key")) {

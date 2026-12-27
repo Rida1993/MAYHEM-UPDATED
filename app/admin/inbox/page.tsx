@@ -15,6 +15,7 @@ export default async function Inbox() {
         <dt className="text-neutral-400">{k}</dt><dd className="min-w-0 whitespace-pre-wrap">{v}</dd>
       </div>)}</dl>
       {row.filename && <a className="mt-5 inline-block text-red-400" href={"/api/inquiries/"+row.id}>Download {row.filename}</a>}
+      {row.answers["Finishing reference"] && <a className="mt-4 block text-red-400" href={"/api/inquiries/"+row.id+"?file=finish"}>Download finishing reference</a>}
     </section>)}
   </main>
 }

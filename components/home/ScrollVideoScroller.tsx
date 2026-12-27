@@ -14,9 +14,9 @@ const POSTER = "/video/home-scroll-poster.jpg"
 
 const STAGES = [
   { until: 0.2, label: "Our Story" },
-  { until: 0.38, label: "Split for print" },
+  { until: 0.38, label: "" },
   { until: 0.48, label: "Collection" },
-  { until: 0.8, label: "Supports added" },
+  { until: 0.8, label: "" },
   { until: 1.01, label: "Resin printing" },
 ]
 
@@ -166,10 +166,10 @@ export default function ScrollVideoScroller({ onFail, children }: { onFail?: () 
         <Embers />
 
         {/* Stage label */}
-        <div className="absolute right-4 top-4 max-lg:invisible z-20 flex items-center gap-2.5 rounded-full border border-red-500/30 bg-black/60 px-3.5 py-1.5 backdrop-blur-md sm:right-6">
+        {stage && <div className="absolute right-4 top-4 max-lg:invisible z-20 flex items-center gap-2.5 rounded-full border border-red-500/30 bg-black/60 px-3.5 py-1.5 backdrop-blur-md sm:right-6">
           <span className="h-2 w-2 rounded-full bg-red-500 shadow-[0_0_10px_#ff1a1a]" />
           <span className="text-[11px] font-semibold tracking-wide text-red-300">{stage}</span>
-        </div>
+        </div>}
 
         {/* Progress bar */}
         <div className="absolute inset-x-0 bottom-0 z-20 h-0.5 bg-white/10">

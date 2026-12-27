@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowDown, ArrowRight } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 
 export default function StorePanel({ compact = false, contact = false }: { compact?: boolean; contact?: boolean }) {
   return (
@@ -15,10 +15,10 @@ export default function StorePanel({ compact = false, contact = false }: { compa
       </p>
       <div className={compact ? "mt-3" : "mt-7"}>
         <Link
-          href={contact ? "/contact" : "#products"}
+          href={contact ? "/contact" : "/custom-order"}
           className={`inline-flex items-center gap-2.5 px-5 ${compact ? "py-3" : "py-4"} bg-gradient-to-r from-red-600 to-orange-500 text-white font-bold rounded-full text-sm uppercase tracking-wider hover:from-red-500 hover:to-orange-400 transition shadow-[0_0_30px_rgba(220,38,38,0.4)]`}
         >
-          {contact ? <>Contact Us <ArrowRight size={14} /></> : <>View 3D Collectibles <ArrowDown size={14} /></>}
+          {contact ? "Contact Us" : "Request a custom print"} <ArrowRight size={14} />
         </Link>
       </div>
     </div>

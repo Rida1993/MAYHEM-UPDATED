@@ -1,7 +1,7 @@
 "use server"
 
 import { redirect } from "next/navigation"
-import { beginSession, endSession, matches, passwordHash } from "../auth"
+import { beginSession, consumeAdminCheck, endSession, matches, passwordHash, startAdminCheck } from "../auth"
 import { getDbPool } from "../db"
 
 export async function authenticate(form: FormData) {
@@ -30,14 +30,34 @@ export async function authenticate(form: FormData) {
       if (!user || !matches(attempt, user.password_hash)) error = "credentials"
     }
     if (!error) {
-      await beginSession(user.id)
       admin = user.is_admin
+      if (admin && !signup) {
+        if (!invite) throw new Error("Missing admin code")
+        await startAdminCheck(user.id)
+      } else {
+        await beginSession(user.id)
+      }
     }
   } catch {
     error = "unavailable"
   }
   if (error) redirect(page + "?error=" + error)
-  redirect(admin ? "/admin" : "/account")
+  redirect(admin ? (signup ? "/admin" : "/login/verify") : "/account")
+}
+
+export async function verifyAdmin(form: FormData) {
+  let verified = false
+  try {
+    const id = await consumeAdminCheck()
+    const expected = process.env.ADMIN_SIGNUP_CODE
+    if (id && expected && matches(String(form.get("code") || "").trim(), expected)) {
+      await beginSession(id)
+      verified = true
+    }
+  } catch {
+    redirect("/login?admin=1&error=unavailable")
+  }
+  redirect(verified ? "/admin" : "/login?admin=1&error=verification")
 }
 
 export async function signOut() {

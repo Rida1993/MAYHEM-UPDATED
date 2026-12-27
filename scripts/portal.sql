@@ -22,4 +22,5 @@ CREATE TABLE IF NOT EXISTS mayhem_private.inquiries (
   attachment bytea,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE mayhem_private.inquiries ADD COLUMN IF NOT EXISTS finish_picture bytea;
 COMMIT;

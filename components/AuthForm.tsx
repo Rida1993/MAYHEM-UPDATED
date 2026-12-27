@@ -3,6 +3,7 @@ import { authenticate } from "@/lib/actions/account"
 const errors: Record<string,string> = {
   fields: "Enter a valid email and a password with 10 to 128 characters.",
   credentials: "Check your email and password.",
+  verification: "The code was incorrect or the sign-in expired. Log in again to retry.",
   exists: "This email already has an account. Log in instead.",
   invite: "The admin invitation code is invalid.",
   unavailable: "Login service unavailable. Please try again."

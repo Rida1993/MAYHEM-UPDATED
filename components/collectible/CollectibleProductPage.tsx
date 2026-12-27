@@ -138,7 +138,7 @@ export default function CollectibleProductPage({ product, preview = false }: Pro
         {d.finePrint && <p>{d.finePrint}</p>}
       </section>}
 
-      <footer className={styles.footer}><strong>{d.footer}</strong><span>{d.copyright}</span></footer>
+      <div className={styles.footer}><strong>{d.footer}</strong><span>{d.copyright}</span></div>
     </main>
   )
 }
