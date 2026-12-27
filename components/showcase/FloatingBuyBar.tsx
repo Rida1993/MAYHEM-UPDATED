@@ -69,7 +69,7 @@ export default function FloatingBuyBar({
                 Rs. {Number(product.price).toLocaleString()}
               </span>
               <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-                COD Available
+                50% upfront
               </span>
             </div>
           </div>
@@ -117,7 +117,7 @@ export default function FloatingBuyBar({
             onClick={handleBuyNow}
             className="flex-1 sm:flex-none px-8 py-3 bg-neutral-900 hover:bg-neutral-800 text-white rounded-full text-xs sm:text-sm font-semibold transition shadow-md flex items-center justify-center gap-2"
           >
-            <span>Order (Cash on Delivery)</span>
+            <span>Place order</span>
             <ArrowRight size={16} />
           </button>
         </div>

@@ -474,7 +474,7 @@ export async function initDb(): Promise<void> {
         customer_city TEXT NOT NULL,
         items JSONB NOT NULL,
         total_amount NUMERIC NOT NULL,
-        payment_method TEXT DEFAULT 'Cash on Delivery',
+        payment_method TEXT DEFAULT 'Bank transfer (50/50)',
         status TEXT DEFAULT 'pending',
         created_at TIMESTAMPTZ DEFAULT NOW()
       );

@@ -22,13 +22,13 @@ const designs = {
   Order: {
     art: "/csm/Gallery%2001.png",
     customer: ["Order", "received", "Thank you for shopping with Mayhem Labo. Your order is pending confirmation."],
-    admin: ["New", "cash on delivery order", "Check the delivery details and confirm the order in your dashboard."],
+    admin: ["New", "bank transfer order", "Check the delivery details and confirm the order in your dashboard."],
   },
 }
 
 const escape = (s: string) => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;")
 
-export function renderEmail(notice: Notice, admin: boolean) {
+export function renderEmail(notice: Notice, admin: boolean, logo = site + "/email-brand.png") {
   const { kind, fields, privateFields, reference, email } = notice
   const design = designs[kind]
   const [heading, accent, intro] = admin ? design.admin : design.customer
@@ -48,9 +48,8 @@ export function renderEmail(notice: Notice, admin: boolean) {
 <body style="margin:0;background:#080808;color:#fff;font-family:Arial,sans-serif">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#080808"><tr><td align="center" style="padding:20px 8px">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#101012" style="max-width:640px;border:1px solid #333;border-top:4px solid #e3262a;color:white;text-align:left">
-<tr><td class="pad" style="padding:26px 32px;background:#050505">
-<table role="presentation" cellspacing="0" cellpadding="0"><tr><td><img src="${site}/mayhem-labo.png" width="68" alt="Mayhem Labo" style="display:block;border-radius:6px"></td>
-<td style="padding-left:14px;font-weight:bold;font-size:19px;letter-spacing:2px">MAYHEM LABO<br><span style="font-size:10px;color:#ddd">WHERE IDEAS TAKE SHAPE</span></td></tr></table></td></tr>
+<tr><td class="pad" style="padding:26px 32px;background:#000000">
+<table role="presentation" cellspacing="0" cellpadding="0"><tr><td bgcolor="#000000"><a href="${site}" style="text-decoration:none"><img src="${logo}" width="228" alt="Mayhem Labo" style="background-color:#000000;display:block;width:228px;max-width:100%;height:auto;border:0"></a><div style="padding-top:5px;font:bold 10px Arial;letter-spacing:1.2px;text-align:center;color:#ddd">WHERE IDEAS TAKE SHAPE</div></td></tr></table></td></tr>
 <tr><td class="pad" style="padding:30px 32px;background-color:#160b0d;background-image:linear-gradient(125deg,#0a0a0b 48%,#4b0d11 86%,#b91520 86%,#68090e 89%,#160b0d 89%)">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td>
 <h1 class="title" style="font-size:34px;line-height:1.1;margin:0 0 16px;color:white">${heading}<br><span style="color:#ff474a">${accent}</span></h1>
@@ -60,12 +59,11 @@ export function renderEmail(notice: Notice, admin: boolean) {
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#1d1d20" style="border:1px solid #343437;border-radius:12px;table-layout:fixed">
 ${rows.map(([key,value]) => `<tr><td width="34%" valign="top" style="padding:12px;color:#ff8383;font:bold 13px Arial;overflow-wrap:anywhere">${escape(key)}</td><td style="padding:12px;color:white;font:14px/1.5 Arial;word-break:break-word;overflow-wrap:anywhere">${escape(value).replace(/\r?\n/g,"<br>")}</td></tr>`).join("")}
 </table><p style="margin:26px 0 8px"><a href="${site}${path}" style="display:inline-block;padding:14px 22px;background:#cc1521;border-radius:8px;color:white;text-decoration:none;font-size:14px;font-weight:bold">${action} &rarr;</a></p></td></tr>
-<tr><td class="pad" bgcolor="#050505" style="padding:24px 32px;border-top:2px solid #cd1926;color:#bbb;font:13px/1.7 Arial,sans-serif">
+<tr><td class="pad" bgcolor="#000000" style="padding:24px 32px;border-top:2px solid #cd1926;color:#bbb;font:13px/1.7 Arial,sans-serif">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>
 <td class="foot" valign="middle">
 <table role="presentation" cellspacing="0" cellpadding="0"><tr>
-<td><a href="${site}"><img src="${site}/mayhem-labo.png" width="52" alt="Mayhem Labo" style="display:block;border-radius:5px"></a></td>
-<td style="padding-left:12px;color:#fff;font:bold 15px Arial;letter-spacing:1.5px">MAYHEM LABO<br><span style="font-size:9px;letter-spacing:1px;color:#ff6868">WHERE IDEAS TAKE SHAPE</span></td>
+<td bgcolor="#000000"><a href="${site}" style="text-decoration:none"><img src="${logo}" width="182" alt="Mayhem Labo" style="background-color:#000000;display:block;width:182px;max-width:100%;height:auto;border:0"></a><div style="padding-top:5px;font:bold 9px Arial;letter-spacing:1.2px;text-align:center;color:#ff6868">WHERE IDEAS TAKE SHAPE</div></td>
 </tr></table></td>
 <td class="foot" align="right" style="font:13px/1.8 Arial">
 <a href="${site}" style="color:white;text-decoration:none">www.mayhemlabo.com</a><br>

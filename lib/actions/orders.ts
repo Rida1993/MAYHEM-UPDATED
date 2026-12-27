@@ -1,5 +1,6 @@
 "use server"
 
+import { deliveryFee, deliveryLabel, paymentMethod, paymentTerms } from "@/lib/payment"
 import { requireAdmin } from "../auth"
 import { notifySubmission, validEmail } from "../notifications"
 
@@ -12,7 +13,6 @@ export type CreateOrderInput = {
   customer_address: string
   customer_city: string
   items: OrderItem[]
-  total_amount: number
 }
 
 export type CreateOrderResult = {
@@ -29,13 +29,16 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
     return { success: false, error: "Please enter a valid email address." }
   }
 
-  if (!Array.isArray(input.items) || !input.items.length || input.items.some(i => !i?.title || typeof i.title !== "string" || !Number.isSafeInteger(i.quantity) || i.quantity < 1 || !Number.isFinite(i.price))) {
+  if (!Array.isArray(input.items) || !input.items.length || input.items.some(i => !i?.title || typeof i.title !== "string" || !Number.isSafeInteger(i.quantity) || i.quantity < 1 || !Number.isFinite(i.price) || i.price < 0)) {
     return { success: false, error: "Cannot create order with an empty cart." }
   }
 
   if (!input.customer_name || !input.customer_phone || !input.customer_address || !input.customer_city) {
     return { success: false, error: "Please fill in all delivery details." }
   }
+
+  const subtotal = input.items.reduce((sum, item) => sum + item.price * item.quantity, 0)
+  const total = subtotal + deliveryFee
 
   try {
     // Generate order number like ORD-8492
@@ -44,7 +47,7 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
 
     const res = await db.query(
       `INSERT INTO store_orders (order_number, customer_name, customer_phone, customer_address, customer_city, items, total_amount, payment_method, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 'Cash on Delivery', 'pending')
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'pending')
        RETURNING order_number;`,
       [
         orderNumber,
@@ -53,7 +56,8 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
         input.customer_address,
         input.customer_city,
         JSON.stringify(input.items),
-        input.total_amount,
+        total,
+        paymentMethod,
       ]
     )
 
@@ -63,8 +67,9 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
       fields: [
         ["Order number", orderNumber],
         ...input.items.map((item): [string,string] => ["Item", item.quantity + " × " + item.title + " — " + money(item.quantity * item.price)]),
-        ["Shipping", "Free · 20–25 days"], ["Payment", "Cash on delivery"],
-        ["Total", money(input.total_amount)],
+        ["Subtotal", money(subtotal)],
+        ["Shipping", deliveryLabel + " · 20–25 days"], ["Payment", paymentTerms],
+        ["Total", money(total)],
       ],
       privateFields: [["Name", input.customer_name], ["Phone", input.customer_phone],
         ["Address", input.customer_address], ["City", input.customer_city]],

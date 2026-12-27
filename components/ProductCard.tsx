@@ -7,7 +7,7 @@ import { Product } from "@/lib/db"
 
 import { productImage } from "@/lib/product-image"
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({ product, showPayment = true }: { product: Product; showPayment?: boolean }) {
   const thumbnail = productImage(product.thumbnail)
   const formattedPrice = `Rs. ${Number(product.price).toLocaleString()}`
 
@@ -47,7 +47,7 @@ export default function ProductCard({ product }: { product: Product }) {
           </div>
           <div className="text-right shrink-0">
             <span className="text-sm font-bold text-amber-400 block">{formattedPrice}</span>
-            <span className="text-[10px] text-neutral-400 block mt-0.5">COD Available</span>
+            {showPayment && <span className="text-[10px] text-neutral-400 block mt-0.5">50% upfront</span>}
           </div>
         </div>
       </Link>

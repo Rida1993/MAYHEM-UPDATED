@@ -45,7 +45,7 @@ export default function StickyShowcaseNav({
         <div className="flex items-center gap-4">
           <span className="font-bold text-neutral-900 text-sm md:text-base">{product.title}</span>
           <span className="hidden sm:inline-block text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-            Cash on Delivery
+            50% upfront
           </span>
           <span className="font-semibold text-neutral-800 text-sm">
             Rs. {Number(product.price).toLocaleString()}
@@ -103,7 +103,7 @@ export default function StickyShowcaseNav({
             className="px-5 py-2 bg-neutral-900 text-white rounded-full text-xs font-semibold hover:bg-neutral-800 transition flex items-center gap-1.5 shadow-sm"
           >
             <ShoppingBag size={14} />
-            <span>Order (COD)</span>
+            <span>Order</span>
           </button>
         </div>
       </div>

@@ -28,7 +28,10 @@ const db = {query: async (sql, values) => {
     pending=null
     return {rows:valid?[{account_id:user.id}]:[]}
   }
-  else if (sql.includes("INSERT INTO store_orders")) return {rows:[{order_number:values[0]}]}
+  else if (sql.includes("INSERT INTO store_orders")) {
+    assert.equal(values[6], 2900)
+    return {rows:[{order_number:values[0]}]}
+  }
   else if (sql.includes("UPDATE mayhem_private.sessions")) session=null
   else if (sql.includes("JOIN mayhem_private.sessions")) return {rows: session === values[0] ? [user] : []}
   else if (sql.includes("SELECT id,password_hash")) return {rows:[user]}
@@ -47,6 +50,7 @@ mocks["./site"] = load("lib/site.ts")
 mocks["./email-template"] = load("lib/email-template.ts")
 mocks["./notifications"] = mocks["../notifications"] = load("lib/notifications.ts")
 mocks["@/lib/db"].initDb = async()=>{}
+mocks["@/lib/payment"] = load("lib/payment.ts")
 const orders = load("lib/actions/orders.ts")
 mocks["@/lib/inquiries"] = load("lib/inquiries.ts")
 const quote = load("app/api/quote/route.ts")
@@ -111,12 +115,22 @@ async function test() {
   assert.equal((await orders.createOrder(order)).success,false)
   assert.equal((await orders.createOrder({...order,customer_email:signup.email})).success,true)
   assert.equal(mail.length,14)
+  for (const message of mail.slice(-2)) {
+    assert.match(message.html, /50% when you place your order and the remaining 50% at dispatch/)
+    assert.match(message.text, /bank account details/)
+    assert.ok(message.text.includes("Rs. 1,500"))
+    assert.ok(message.text.includes("Rs. 2,900"))
+  }
   for (let i=0;i<mail.length;i+=2) {
     assert.equal(mail[i].to,"admin@example.com")
     assert.equal(mail[i+1].to,signup.email)
     assert.ok(mail[i].html.includes("/admin"))
     assert.ok(!mail[i+1].html.includes("/admin"))
     assert.ok(mail[i+1].text)
+    for (const message of [mail[i], mail[i+1]]) {
+      assert.equal(message.html.split("cid:" + message.attachments[0].cid).length, 3)
+      assert.ok(fs.existsSync(message.attachments[0].path))
+    }
   }
   assert.match(mail.at(-1).html,/&lt;test&gt;/)
   assert.match(mail.at(-1).html,/20–25 days/)
