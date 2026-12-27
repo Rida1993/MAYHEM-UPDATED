@@ -1,4 +1,9 @@
 import { getProductByHandle } from "@/lib/actions/products"
+import { cache } from "react"
+import { publicPage } from "@/lib/seo"
+import { site } from "@/lib/site"
+import { productImage } from "@/lib/product-image"
+import type { Product } from "@/lib/db"
 import AddToCartButton from "@/components/AddToCartButton"
 import ProductShowcasePage from "@/components/showcase/ProductShowcasePage"
 import CollectibleProductPage from "@/components/collectible/CollectibleProductPage"
@@ -6,13 +11,26 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeft, ShieldCheck, Truck, RotateCcw } from "lucide-react"
 
+const loadProduct = cache(getProductByHandle)
+const photo = (p: Product) => {
+  const image = productImage(p.thumbnail)
+  return image.startsWith("/") || /^https?:\/\//i.test(image) ? image : "/mayhem-labo.png"
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }) {
+  const product = await loadProduct((await params).handle)
+  if (!product) return { title: "Product unavailable | Mayhem Labo", robots: { index: false } }
+  return publicPage("/product/" + product.handle, product.title + " | Mayhem Labo",
+    product.description?.slice(0, 160) || product.title, photo(product))
+}
+
 export default async function ProductPage({
   params,
 }: {
   params: Promise<{ handle: string }>
 }) {
   const { handle } = await params
-  const product = await getProductByHandle(handle)
+  const product = await loadProduct(handle)
 
   if (!product) {
     return (
@@ -29,6 +47,20 @@ export default async function ProductPage({
     )
   }
 
+  const url = site + "/product/" + product.handle
+  const schema = {
+    "@context": "https://schema.org", "@type": "Product", url,
+    name: product.title, description: product.description, image: new URL(photo(product), site).href,
+    offers: { "@type": "Offer", url, priceCurrency: "PKR", price: Number(product.price),
+      availability: "https://schema.org/" + (product.in_stock === false ? "OutOfStock" : "InStock") },
+  }
+  return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
+    <ProductContent product={product} />
+  </>
+}
+
+function ProductContent({ product }: { product: Product }) {
   const COLLECTIBLE_HANDLES = ["wukong-action-figure", "dark-deku-bust", "chainsaw-man-statue"]
   // Products edited in the admin editor (product.details) use the data-driven page.
   if (product.details || COLLECTIBLE_HANDLES.includes(product.handle)) {

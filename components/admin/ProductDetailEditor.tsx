@@ -250,7 +250,7 @@ export default function ProductDetailEditor({ initial }: { initial: EditorInitia
 
           <Section title="2. Interactive 360° 3D Viewer" hint="Optional. Without a model file or link, the 3D section is hidden.">
             {visibility("model")}
-            <Field label="Upload 3D model (.glb, up to 25 MB)" hint="A selected file replaces the link when you save.">
+            <Field label="Upload 3D model (.glb, up to 25 MB)" hint="Saving uploads the model to public Supabase Storage and replaces the link below.">
               <input type="file" accept=".glb" className={inputClass} onChange={e => {
                 const file = e.target.files?.[0]
                 e.target.value = ""

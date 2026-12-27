@@ -24,6 +24,7 @@ export default function Navbar({ signedIn = false }: { signedIn?: boolean }) {
           <Link href="/#products" className="hover:text-white transition">
             3D Collectibles
           </Link>
+          <Link href="/gallery" className="hover:text-red-400 transition">Gallery</Link>
           <a href="/custom-order" className="hover:text-red-400 transition flex items-center gap-1">
             <Sparkles size={12} className="text-red-400" /> Custom Prints
           </a>
@@ -49,8 +50,9 @@ export default function Navbar({ signedIn = false }: { signedIn?: boolean }) {
           </Link>
         </div>
       </div>
-      <nav className="flex justify-center gap-5 pb-3 text-xs lg:hidden">
+      <nav className="flex justify-center gap-3 sm:gap-5 pb-3 text-xs lg:hidden">
         <Link href="/#products">Collectibles</Link>
+        <Link href="/gallery">Gallery</Link>
         <Link href="/custom-order" className="text-red-400">Custom prints</Link>
         <Link href="/contact">Contact</Link>
       </nav>

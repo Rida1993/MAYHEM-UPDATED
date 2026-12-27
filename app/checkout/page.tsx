@@ -16,6 +16,7 @@ export default function CheckoutPage() {
 
   const [form, setForm] = useState({
     name: "",
+    email: "",
     phone: "",
     address: "",
     city: "Karachi",
@@ -40,6 +41,7 @@ export default function CheckoutPage() {
     try {
       const res = await createOrder({
         customer_name: form.name,
+        customer_email: form.email.trim(),
         customer_phone: form.phone,
         customer_address: form.address,
         customer_city: form.city,
@@ -97,7 +99,7 @@ export default function CheckoutPage() {
         {/* Checkout Form */}
         <div className="md:col-span-7">
           <div className="mb-6">
-            <h1 className="text-3xl font-bold tracking-tight text-neutral-900">Checkout</h1>
+            <h1 className="text-3xl font-bold leading-tight tracking-tight text-white">Checkout</h1>
             <p className="mt-1 text-sm text-neutral-500">
               Enter your delivery details. You will pay cash upon order arrival.
             </p>
@@ -137,6 +139,15 @@ export default function CheckoutPage() {
                 required
                 className="w-full px-4 py-3 rounded-xl border border-neutral-300 focus:outline-none focus:ring-2 focus:ring-neutral-900 text-sm text-neutral-900 placeholder:text-neutral-400"
               />
+            </div>
+
+            <div>
+              <label htmlFor="checkout-email" className="block text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-1">
+                Email for order confirmation
+              </label>
+              <input id="checkout-email" required name="email" type="email" autoComplete="email"
+                maxLength={254} value={form.email} onChange={handleChange}
+                className="w-full px-4 py-3 rounded-xl border border-neutral-300 text-sm text-neutral-900" />
             </div>
 
             <div>

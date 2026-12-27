@@ -6,19 +6,29 @@ const mocks = {}
 function load(path) {
   const output = {}
   const {outputText} = ts.transpileModule(fs.readFileSync(path, "utf8"), {
-    compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}
+    compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}
   })
   Function("exports","require",outputText)(output, key => mocks[key] ?? require(key))
   return output
 }
-let user, token, session
+let user, session, pending
+const jar = new Map()
 const submissions = []
 const db = {query: async (sql, values) => {
   if (sql.includes("INSERT INTO mayhem_private.accounts")) {
     user = {id:"test",email:values[0],password_hash:values[1],is_admin:values[2]}
     return {rows:[user]}
   }
-  if (sql.includes("INSERT INTO mayhem_private.sessions")) session=values[0]
+  if (sql.includes("INSERT INTO mayhem_private.sessions")) {
+    if (values[0].startsWith("pending:")) pending=values[0]
+    else session=values[0]
+  }
+  else if (sql.includes("DELETE FROM mayhem_private.sessions")) {
+    const valid=pending===values[0] && user.is_admin
+    pending=null
+    return {rows:valid?[{account_id:user.id}]:[]}
+  }
+  else if (sql.includes("INSERT INTO store_orders")) return {rows:[{order_number:values[0]}]}
   else if (sql.includes("UPDATE mayhem_private.sessions")) session=null
   else if (sql.includes("JOIN mayhem_private.sessions")) return {rows: session === values[0] ? [user] : []}
   else if (sql.includes("SELECT id,password_hash")) return {rows:[user]}
@@ -28,9 +38,16 @@ const db = {query: async (sql, values) => {
 mocks["./db"] = mocks["../db"] = mocks["@/lib/db"] = {getDbPool:()=>db}
 mocks.react = {cache:fn=>fn}
 mocks["next/navigation"] = {redirect:path=>{throw Error(path)}}
-mocks["next/headers"] = {cookies: async()=>({set:(_,value)=>token=value,get:()=>({value:token}),delete:()=>token=null})}
+mocks["next/headers"] = {cookies: async()=>({set:(k,v)=>jar.set(k,v),get:k=>({value:jar.get(k)}),delete:k=>jar.delete(k)})}
 const auth = mocks["../auth"] = mocks["@/lib/auth"] = load("lib/auth.ts")
 const account = load("lib/actions/account.ts")
+const mail = []
+mocks.nodemailer = {createTransport:()=>({sendMail:async msg=>mail.push(msg)})}
+mocks["./site"] = load("lib/site.ts")
+mocks["./email-template"] = load("lib/email-template.ts")
+mocks["./notifications"] = mocks["../notifications"] = load("lib/notifications.ts")
+mocks["@/lib/db"].initDb = async()=>{}
+const orders = load("lib/actions/orders.ts")
 mocks["@/lib/inquiries"] = load("lib/inquiries.ts")
 const quote = load("app/api/quote/route.ts")
 const contact = load("app/api/contact/route.ts")
@@ -41,7 +58,7 @@ function form(fields) {
   return data
 }
 async function test() {
-  delete process.env.SMTP_USER
+  Object.assign(process.env,{SMTP_USER:"test@example.com",SMTP_PASS:"mock",ADMIN_EMAIL:"admin@example.com"})
   process.env.ADMIN_SIGNUP_CODE = "test-invite"
   const signup = {mode:"signup",email:"sample@example.com",password:"a test password"}
   await assert.rejects(auth.requireAdmin(), /login/)
@@ -55,8 +72,18 @@ async function test() {
   await assert.rejects(account.signOut(), /^Error: \/$/)
   await assert.rejects(auth.requireAdmin(), /login/)
   await assert.rejects(account.authenticate(form({...signup,mode:"login",password:"incorrect password"})), /credentials/)
-  await assert.rejects(account.authenticate(form({...signup,mode:"login"})), /^Error: \/admin$/)
-  const fields = {email:signup.email,name:"Test",quantity:"1",Height:"25",units:"cm",finish:"Raw"}
+  const login = () => account.authenticate(form({...signup,mode:"login"}))
+  await assert.rejects(login(), /login\/verify/)
+  await assert.rejects(auth.requireAdmin(), /login/)
+  await assert.rejects(account.verifyAdmin(form({code:"wrong"})), /error=verification/)
+  await assert.rejects(auth.requireAdmin(), /login/)
+  await assert.rejects(login(), /login\/verify/)
+  const pendingToken = jar.get("mayhem_admin_pending")
+  await assert.rejects(account.verifyAdmin(form({code:"test-invite"})), /^Error: \/admin$/)
+  await auth.requireAdmin()
+  jar.set("mayhem_admin_pending",pendingToken)
+  await assert.rejects(account.verifyAdmin(form({code:"test-invite"})), /error=verification/)
+  const fields = {email:signup.email,name:"Test",phone:"03001234567",quantity:"1",Height:"25",units:"cm",finish:"Raw"}
   async function send(extra) {
     return (await quote.POST(new Request("http://localhost/api/quote",{method:"POST",body:form({...fields,...extra})}))).status
   }
@@ -69,6 +96,31 @@ async function test() {
   assert.equal(submissions.length,4)
   assert.equal(submissions[0][4].toString(),"solid test")
   assert.equal(JSON.parse(submissions[1][2])["Paint notes"],"blue")
+  const link = {source:"file",url:"https://example.com/model.stl",Height:"",Width:"15"}
+  assert.equal(await send({...link,phone:""}),400)
+  assert.equal(await send({...link,url:"invalid"}),400)
+  assert.equal(await send({...link,finishPicture:new File(["bad"],"bad.jpg")}),400)
+  assert.equal(await send(link),200)
+  assert.equal(JSON.parse(submissions[4][2]).Link,link.url)
+  const png=Buffer.from("89504e470d0a1a0a","hex")
+  assert.equal(await send({source:"file",Height:"",Depth:"5",attachment:new File(["model"],"part.stl"),finishPicture:new File([png],"finish.png")}),200)
+  assert.equal(submissions[5][4].toString(),"model")
+  assert.deepEqual(submissions[5][5],png)
+  const order = {customer_name:"Test",customer_phone:fields.phone,customer_address:"Street",customer_city:"Karachi",
+    items:[{quantity:2,title:"<test>",price:700}],total_amount:1400}
+  assert.equal((await orders.createOrder(order)).success,false)
+  assert.equal((await orders.createOrder({...order,customer_email:signup.email})).success,true)
+  assert.equal(mail.length,14)
+  for (let i=0;i<mail.length;i+=2) {
+    assert.equal(mail[i].to,"admin@example.com")
+    assert.equal(mail[i+1].to,signup.email)
+    assert.ok(mail[i].html.includes("/admin"))
+    assert.ok(!mail[i+1].html.includes("/admin"))
+    assert.ok(mail[i+1].text)
+  }
+  assert.match(mail.at(-1).html,/&lt;test&gt;/)
+  assert.match(mail.at(-1).html,/20–25 days/)
+  assert.match(mail.at(-1).html,/1,400/)
   console.log("Portal auth, permissions, contact and quote tests passed")
 }
 test().catch(e=>{console.error(e);process.exitCode=1})

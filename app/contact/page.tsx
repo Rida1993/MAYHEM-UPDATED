@@ -235,11 +235,6 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <div className="border-t border-white/5 py-8 text-center">
-        <p className="text-neutral-600 text-xs tracking-widest uppercase">
-          2024 Mayhem Labo - Where Ideas Take Shape
-        </p>
-      </div>
     </div>
   )
 }

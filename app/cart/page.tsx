@@ -123,6 +123,10 @@ export default function CartPage() {
               <span>Shipping</span>
               <span className="text-emerald-600 font-medium">FREE</span>
             </div>
+            <div className="flex justify-between gap-2 text-neutral-600">
+              <span>Estimated shipping time</span>
+              <span className="font-medium text-neutral-900">20–25 days</span>
+            </div>
             <div className="flex justify-between text-neutral-600">
               <span>Payment Method</span>
               <span className="font-medium text-neutral-800">Cash on Delivery</span>

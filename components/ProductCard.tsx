@@ -5,14 +5,10 @@ import Link from "next/link"
 import Image from "next/image"
 import { Product } from "@/lib/db"
 
-const galleryThumbnails = new Map([
-  ["/wukong/Wukong-Hero-3.png", "/wukong/Wukong-Gallery-01.png"],
-  ["/mha/MHA-Hero.png", "/mha/MHA-Gallery-01.png"],
-  ["/csm/ChainsawMan-Hero.png", "/csm/Gallery 01.png"],
-])
+import { productImage } from "@/lib/product-image"
 
 export default function ProductCard({ product }: { product: Product }) {
-  const thumbnail = galleryThumbnails.get(product.thumbnail) || product.thumbnail || "/placeholder.png"
+  const thumbnail = productImage(product.thumbnail)
   const formattedPrice = `Rs. ${Number(product.price).toLocaleString()}`
 
   return (
