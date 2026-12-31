@@ -480,29 +480,7 @@ export async function initDb(): Promise<void> {
       );
     `)
 
-    // Seed products. Products edited in the admin editor (details IS NOT NULL) are never overwritten.
-    for (const p of INITIAL_PRODUCTS) {
-      await db.query(
-        `INSERT INTO store_products (title, handle, description, price, thumbnail, category, in_stock, model3d_url, video_url, colors, highlights, specs)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-         ON CONFLICT (handle) DO NOTHING;`,
-        [
-          p.title,
-          p.handle,
-          p.description,
-          p.price,
-          p.thumbnail,
-          p.category,
-          p.in_stock,
-          p.model3d_url || null,
-          p.video_url || null,
-          p.colors ? JSON.stringify(p.colors) : null,
-          p.highlights ? JSON.stringify(p.highlights) : null,
-          p.specs ? JSON.stringify(p.specs) : null,
-        ]
-      )
-    }
-
+    // Keep initialization schema-only so deleted products stay deleted.
     initialized = true
   } catch (err) {
     console.error("Database initialization error:", err)

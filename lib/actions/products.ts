@@ -4,7 +4,7 @@ import { requireAdmin } from "../auth"
 import { ModelStorageError, uploadModel } from "../model-storage"
 
 import { revalidatePath } from "next/cache"
-import { getDbPool, initDb, INITIAL_PRODUCTS, Product } from "@/lib/db"
+import { getDbPool, initDb, Product } from "@/lib/db"
 import type { ProductDetails } from "@/lib/product-details"
 
 async function fetchFromDbWithTimeout<T>(fn: () => Promise<T>, timeoutMs: number = 10000): Promise<T | null> {
@@ -35,10 +35,10 @@ export async function getCatalog(): Promise<{ products: Product[]; offline: bool
       return { products: dbResult, offline: false }
     }
   } catch (error) {
-    console.error("Error fetching products from DB, using fallback:", error)
+    console.error("Error fetching products from DB:", error)
   }
 
-  return { products: INITIAL_PRODUCTS, offline: true }
+  return { products: [], offline: true }
 }
 
 export async function getProducts(): Promise<Product[]> {
@@ -60,13 +60,11 @@ export async function getProductByHandle(handle: string): Promise<Product | null
       return res.rows[0] as Product
     })
 
-    if (dbResult) return dbResult
+    return dbResult
   } catch (error) {
-    console.error(`Error fetching product ${handle} from DB, using fallback:`, error)
+    console.error(`Error fetching product ${handle} from DB:`, error)
+    return null
   }
-
-  const fallback = INITIAL_PRODUCTS.find((p) => p.handle === handle)
-  return fallback || null
 }
 
 
