@@ -1,5 +1,6 @@
 "use client"
 
+import { deliveryFee, deliveryLabel, paymentTerms } from "@/lib/payment"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useCart } from "@/lib/cart-context"
@@ -10,6 +11,7 @@ import { ShieldCheck, Truck, ArrowLeft, CheckCircle2 } from "lucide-react"
 
 export default function CheckoutPage() {
   const { items, totalAmount, clearCart } = useCart()
+  const orderTotal = totalAmount + deliveryFee
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -52,7 +54,6 @@ export default function CheckoutPage() {
           quantity: i.quantity,
           thumbnail: i.thumbnail,
         })),
-        total_amount: totalAmount,
       })
 
       if (res.success && res.orderNumber) {
@@ -101,7 +102,7 @@ export default function CheckoutPage() {
           <div className="mb-6">
             <h1 className="text-3xl font-bold leading-tight tracking-tight text-white">Checkout</h1>
             <p className="mt-1 text-sm text-neutral-500">
-              Enter your delivery details. You will pay cash upon order arrival.
+              Enter your delivery details.
             </p>
           </div>
 
@@ -181,16 +182,16 @@ export default function CheckoutPage() {
             {/* Payment Method Badge */}
             <div className="p-4 rounded-2xl border-2 border-neutral-900 bg-neutral-50 flex items-center justify-between mt-6">
               <div className="flex items-center gap-3">
-                <div className="w-5 h-5 rounded-full bg-neutral-900 flex items-center justify-center text-white">
+                <div className="w-5 h-5 shrink-0 rounded-full bg-neutral-900 flex items-center justify-center text-white">
                   <CheckCircle2 size={16} />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-neutral-900">Cash on Delivery (COD)</p>
-                  <p className="text-xs text-neutral-500">Pay safely in cash when the package arrives</p>
+                  <p className="text-sm font-semibold text-neutral-900">Bank transfer</p>
+                  <p className="text-sm leading-5 text-neutral-600">{paymentTerms}</p>
                 </div>
               </div>
               <span className="text-xs font-bold bg-neutral-900 text-white px-2.5 py-1 rounded-full">
-                Active
+                50/50
               </span>
             </div>
 
@@ -202,7 +203,7 @@ export default function CheckoutPage() {
               {loading ? (
                 <span>Placing Your Order...</span>
               ) : (
-                <span>Confirm Order — Rs. {totalAmount.toLocaleString()}</span>
+                <span>Confirm Order — Rs. {orderTotal.toLocaleString()}</span>
               )}
             </button>
           </form>
@@ -240,12 +241,12 @@ export default function CheckoutPage() {
               <span>Rs. {totalAmount.toLocaleString()}</span>
             </div>
             <div className="flex justify-between text-neutral-600">
-              <span>Delivery Charges</span>
-              <span className="text-emerald-600 font-semibold">FREE</span>
+              <span>Delivery (Pakistan)</span>
+              <span className="text-neutral-900 font-medium">{deliveryLabel}</span>
             </div>
             <div className="flex justify-between text-base font-bold text-neutral-900 pt-2 border-t border-neutral-200">
               <span>Total Payable</span>
-              <span>Rs. {totalAmount.toLocaleString()}</span>
+              <span>Rs. {orderTotal.toLocaleString()}</span>
             </div>
           </div>
 

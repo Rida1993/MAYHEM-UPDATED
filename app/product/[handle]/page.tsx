@@ -1,3 +1,4 @@
+import { paymentTerms } from "@/lib/payment"
 import { getProductByHandle } from "@/lib/actions/products"
 import { cache } from "react"
 import { publicPage } from "@/lib/seo"
@@ -111,7 +112,7 @@ function ProductContent({ product }: { product: Product }) {
           <div className="mt-4 flex items-baseline gap-3">
             <span className="text-3xl font-semibold text-neutral-900">{formattedPrice}</span>
             <span className="text-xs text-neutral-500 font-medium bg-neutral-100 px-2.5 py-1 rounded-full">
-              Cash on Delivery
+              Bank transfer
             </span>
           </div>
 
@@ -132,7 +133,7 @@ function ProductContent({ product }: { product: Product }) {
             </div>
             <div className="flex items-center gap-2">
               <ShieldCheck size={18} className="text-neutral-800 shrink-0" />
-              <span>Pay on Delivery</span>
+              <span>{paymentTerms}</span>
             </div>
             <div className="flex items-center gap-2">
               <RotateCcw size={18} className="text-neutral-800 shrink-0" />

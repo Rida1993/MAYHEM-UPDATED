@@ -11,7 +11,7 @@ export default function StorePanel({ compact = false, contact = false }: { compa
       <p className={compact ? "mx-auto mt-1 max-w-md text-xs leading-5 text-neutral-300" : "mt-3 text-sm text-neutral-400 max-w-sm mx-auto"}>
         {contact
           ? "Have a question about an order or a custom model? Get in touch with our team."
-          : "Order standard collectibles or request personalized 3D models. 100% Cash on Delivery nationwide."}
+          : "Order standard collectibles or request personalized 3D models."}
       </p>
       <div className={compact ? "mt-3" : "mt-7"}>
         <Link

@@ -152,7 +152,7 @@ export default function ProductDetailEditor({ initial }: { initial: EditorInitia
         </div>
         <div className="shrink-0 text-right">
           <p className="text-sm font-bold text-amber-400">Rs. {(Number(f.price) || 0).toLocaleString()}</p>
-          <p className="text-[10px] text-neutral-400">COD Available</p>
+          <p className="text-[10px] text-neutral-400">50% upfront</p>
         </div>
       </div>
     </div>

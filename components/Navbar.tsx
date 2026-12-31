@@ -12,7 +12,7 @@ export default function Navbar({ signedIn = false }: { signedIn?: boolean }) {
     <header className="sticky top-0 z-50 backdrop-blur-xl bg-black/80 border-b border-white/10 transition-colors">
       <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 py-3">
         {/* Brand */}
-        <Link href="/" className="w-[min(48vw,14rem)] transition hover:brightness-125" aria-label="Mayhem Labo home">
+        <Link href="/" className="w-16 transition hover:brightness-125" aria-label="Mayhem Labo home">
           <BrandLogo />
         </Link>
 

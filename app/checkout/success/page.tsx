@@ -1,3 +1,4 @@
+import { paymentTerms } from "@/lib/payment"
 import Link from "next/link"
 import { CheckCircle2, ArrowRight, Package, PhoneCall, ShieldCheck } from "lucide-react"
 
@@ -50,7 +51,7 @@ export default async function SuccessPage({
         <div className="flex items-start gap-3">
           <ShieldCheck size={18} className="text-neutral-700 shrink-0 mt-0.5" />
           <p className="text-neutral-600">
-            Please keep the exact cash amount ready for the delivery rider upon delivery.
+            {paymentTerms}
           </p>
         </div>
       </div>

@@ -77,7 +77,7 @@ export default function HeroVideoShowcase({
         >
           {isCollectible
             ? "Limited Edition Collectible · Hand-Painted"
-            : "Flagship Innovation · Cash on Delivery"}
+            : "Flagship Innovation · 50% upfront"}
         </motion.span>
 
         <motion.h1
@@ -112,7 +112,7 @@ export default function HeroVideoShowcase({
             className="w-full sm:w-auto px-8 py-4 bg-white text-neutral-900 rounded-full text-base font-semibold hover:bg-neutral-200 transition shadow-2xl flex items-center justify-center gap-2 group"
           >
             <ShoppingBag size={18} className="group-hover:scale-110 transition" />
-            <span>Order (COD) — Rs. {Number(product.price).toLocaleString()}</span>
+            <span>Order — Rs. {Number(product.price).toLocaleString()}</span>
           </button>
 
           <a
