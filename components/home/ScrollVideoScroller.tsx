@@ -24,7 +24,7 @@ const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n))
 const fade = (p: number, from: number, to: number, edge = 0.03) =>
   clamp(Math.min((p - from) / edge, (to - p) / edge))
 
-export default function ScrollVideoScroller({ onFail, children }: { onFail?: () => void; children: ReactNode }) {
+export default function ScrollVideoScroller({ children }: { children: ReactNode }) {
   const sectionRef = useRef<HTMLElement>(null)
   const collectionRef = useRef<HTMLDivElement>(null)
   const storyRef = useRef<HTMLDivElement>(null)
@@ -87,7 +87,7 @@ export default function ScrollVideoScroller({ onFail, children }: { onFail?: () 
         lastP = p
         setProgress(p)
       }
-      if (video.duration && !video.seeking) {
+      if (!video.error && video.duration && !video.seeking) {
         const target = p * video.duration
         current = reduceMotion ? target : current + (target - current) * 0.2
         if (Math.abs(current - lastSet) > 0.008) {
@@ -115,31 +115,22 @@ export default function ScrollVideoScroller({ onFail, children }: { onFail?: () 
     io.observe(section)
 
     const onMeta = () => {
-      setReady(true)
       // iOS Safari only seeks reliably after the video has been "played" once.
       video.play().then(() => video.pause()).catch(() => {})
     }
     if (video.readyState >= 1) onMeta()
     else video.addEventListener("loadedmetadata", onMeta, { once: true })
 
-    // If the video cannot load or play, hand over to the 3D model.
-    const fail = () => onFail?.()
-    video.addEventListener("error", fail)
-    const timeout = window.setTimeout(() => {
-      if (video.readyState < 1) fail()
-    }, 8000)
-
     return () => {
       observer.disconnect()
       stop()
       io.disconnect()
       video.removeEventListener("loadedmetadata", onMeta)
-      video.removeEventListener("error", fail)
-      window.clearTimeout(timeout)
     }
-  }, [src, onFail])
+  }, [src])
 
   const heroOpacity = clamp(1 - progress / 0.065)
+  const mediaPosition = `center ${50 - 38 * heroOpacity}%`
   const storeOpacity = fade(progress, 0.6, 0.79)
   const finalOpacity = clamp((progress - 0.82) / 0.06)
   const stage = STAGES.find((s) => progress < s.until)?.label ?? STAGES[STAGES.length - 1].label
@@ -148,18 +139,28 @@ export default function ScrollVideoScroller({ onFail, children }: { onFail?: () 
     <section ref={sectionRef} className="relative bg-black" aria-label="How a MAYHEM LABO collectible is made">
       <div className="sticky top-[var(--header-height,0px)] flex h-[calc(100dvh-var(--header-height,0px))] w-full flex-col overflow-hidden">
         {/* Scrubbed video */}
-        <video
-          ref={videoRef}
-          src={src ?? undefined}
-          poster={POSTER}
-          muted
-          playsInline
-          preload="auto"
-          disablePictureInPicture
-          aria-hidden
-          className={`min-h-0 w-full flex-1 object-contain md:!object-center brightness-[1.45] contrast-[1.08] saturate-[1.12] transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-70"}`}
-          style={{ objectPosition: `center ${50 - 38 * heroOpacity}%` }}
-        />
+        <div className="relative min-h-0 w-full flex-1 brightness-[1.45] contrast-[1.08] saturate-[1.12]">
+          {!ready && (
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-contain bg-no-repeat md:!bg-center"
+              style={{ backgroundImage: `url(${POSTER})`, backgroundPosition: mediaPosition }}
+            />
+          )}
+          <video
+            ref={videoRef}
+            src={src ?? undefined}
+            muted
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            aria-hidden
+            onLoadedData={() => setReady(true)}
+            onError={() => setReady(false)}
+            className="absolute inset-0 h-full w-full object-contain md:!object-center"
+            style={{ opacity: ready ? 1 : 0, objectPosition: mediaPosition }}
+          />
+        </div>
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
 
         <div aria-hidden className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-black/80 via-black/15 to-transparent md:block" style={{ opacity: heroOpacity }} />
